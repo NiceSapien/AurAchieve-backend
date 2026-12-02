@@ -1,10 +1,12 @@
 # Generate Aura Wrapped (`generate-aura-wrapped`)
 
-Scheduled / manual Appwrite Function (Deno) that builds the 2026 **AurAchieve Wrapped** for eligible non-E2EE users, stores the result once in `wrapped_2026` with user-scoped read permissions, and sends an HTML email via Appwrite Messaging (Brevo SMTP).
+Scheduled / manual Appwrite Function (Node.js 26, zero dependencies) that builds the 2026 **AurAchieve Wrapped** for eligible non-E2EE users, stores the result once in `wrapped_2026` with user-scoped read permissions, and sends an HTML email via Appwrite Messaging (Brevo SMTP).
 
-## Runtime
-- **Runtime:** Deno (Appwrite Functions)
-- **Entrypoint:** `index.ts`
+## Runtime Settings (Appwrite Console)
+- **Runtime:** Node.js 26 (or Node.js 22+)
+- **Root Directory:** `functions/generate-aura-wrapped`
+- **Entrypoint:** `index.js`
+- **Build Command:** `npm install`
 
 ## Required Environment Variables
 - `DATA_DATABASE_ID` (or `APPWRITE_DATABASE_ID`): `682b4f5d001a3ccf8ada`
@@ -23,9 +25,4 @@ Scheduled / manual Appwrite Function (Deno) that builds the 2026 **AurAchieve Wr
 - `MEMORYLANES_LEGACY_TABLE_PREFIX`: Defaults to `user_`
 
 ### Appwrite Runtime Auth
-Uses Appwrite's injected runtime variables automatically (`APPWRITE_FUNCTION_API_ENDPOINT`, `APPWRITE_FUNCTION_PROJECT_ID`, `APPWRITE_FUNCTION_API_KEY`) with local fallback to `APPWRITE_ENDPOINT`, `APPWRITE_PROJECT_ID`, `APPWRITE_API_KEY`.
-
-## Manual Trigger Payload (Optional)
-- Process all eligible users: `{}` (or empty body)
-- Test a single user without writing/sending email: `{"userId": "<userId>", "dryRun": true}`
-- Generate for a single user: `{"userId": "<userId>"}`
+Enable `databases.read`, `databases.write`, `collections.read`, `collections.write`, `documents.read`, `documents.write`, and `messages.write` in Function **Settings → Scopes** so Appwrite injects `APPWRITE_FUNCTION_API_ENDPOINT`, `APPWRITE_FUNCTION_PROJECT_ID`, and `APPWRITE_FUNCTION_API_KEY`.

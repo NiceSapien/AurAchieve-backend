@@ -1,0 +1,8 @@
+{
+  "name": "generate-aura-wrapped",
+  "version": "1.0.0",
+  "description": "Appwrite Function to generate AurAchieve 2026 Wrapped and email eligible users.",
+  "main": "index.js",
+  "type": "module",
+  "dependencies": {}
+}

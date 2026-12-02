@@ -147,8 +147,9 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, pre-computes stats, anony
   }) as typeof fetch;
 
   try {
-    const mod = await import("./index.ts");
+    const mod = await import("./index.js");
     const firstRun = await mod.default({
+      req: {},
       res: { json: (data: unknown, status = 200) => ({ status, data }) },
       log: () => {},
       error: console.error,
@@ -191,6 +192,7 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, pre-computes stats, anony
 
     // Verify idempotency: second run skips user_ok without calling Vertex AI again
     const secondRun = await mod.default({
+      req: {},
       res: { json: (data: unknown, status = 200) => ({ status, data }) },
       log: () => {},
       error: console.error,

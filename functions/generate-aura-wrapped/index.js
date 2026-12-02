@@ -1,84 +1,15 @@
-// Appwrite Function (Deno): generate-aura-wrapped
+// Appwrite Function (Node.js 26 / ESM): generate-aura-wrapped
 // Builds 2026 AurAchieve Wrapped for eligible non-E2EE users, stores once in wrapped_2026,
 // and emails them via Appwrite Messaging (Brevo SMTP).
 
-declare const Deno: {
-  env: {
-    get: (key: string) => string | undefined;
-  };
-};
-
-type Env = {
-  APPWRITE_ENDPOINT: string;
-  APPWRITE_PROJECT_ID: string;
-  APPWRITE_API_KEY: string;
-  DATA_DATABASE_ID: string;
-  PROFILES_COLLECTION_ID: string;
-  HABIT_COLLECTION_ID: string;
-  WRAPPED_COLLECTION_ID: string;
-  MEMORYLANES_DATABASE_ID: string;
-  MEMORYLANES_ENCRYPTION_KEY: string;
-  MEMORYLANES_LEGACY_TABLE_PREFIX: string;
-  VERTEX_AI_PROJECT_ID: string;
-  VERTEX_AI_LOCATION: string;
-  VERTEX_AI_MODEL: string;
-  GOOGLE_SERVICE_ACCOUNT_JSON?: string;
-  VERTEX_AI_ACCESS_TOKEN?: string;
-  WRAPPED_APP_URL: string;
-};
-
-type ProfileDoc = {
-  $id: string;
-  userId?: string;
-  name?: string;
-  email?: string;
-  aura?: number;
-  e2e?: boolean;
-};
-
-type MemoryDoc = {
-  $id: string;
-  $createdAt?: string;
-  createdAt?: string;
-  name?: string;
-  description?: string;
-  tag?: string;
-  tagColor?: string;
-  mood?: string;
-  public?: boolean;
-};
-
-type HabitDoc = {
-  $id: string;
-  userId?: string;
-  completedTimes?: number;
-  completedDays?: string;
-};
-
-type ItunesTrack = {
-  trackId: string;
-  trackName: string;
-  artistName: string;
-  artworkUrl: string;
-  previewUrl: string;
-  trackViewUrl: string;
-};
-
-type TrackStat = ItunesTrack & {
-  count: number;
-  moods: string[];
-};
-
-type PrecomputedStats = {
-  year: number;
-  totalJournalEntries: number;
-  longestJournalingStreak: number;
-  busiestMonth: { month: string; count: number };
-  mostActiveTimeOfDay: { label: string; count: number };
-  totalHabitsCompleted: number;
-  auraPointsEarned: number;
-  topSongs: TrackStat[];
-  topArtists: { artistName: string; count: number }[];
+const getEnv = (key) => {
+  if (typeof globalThis.process !== "undefined" && globalThis.process?.env) {
+    return globalThis.process.env[key];
+  }
+  if (typeof globalThis.Deno !== "undefined" && globalThis.Deno?.env?.get) {
+    return globalThis.Deno.env.get(key);
+  }
+  return undefined;
 };
 
 const YEAR = 2026;
@@ -209,16 +140,16 @@ const WRAPPED_RESPONSE_SCHEMA = {
   },
 };
 
-const requireEnv = (): Env => {
-  const endpoint = Deno.env.get("APPWRITE_FUNCTION_API_ENDPOINT") || Deno.env.get("APPWRITE_ENDPOINT");
-  const projectId = Deno.env.get("APPWRITE_FUNCTION_PROJECT_ID") || Deno.env.get("APPWRITE_PROJECT_ID");
-  const apiKey = Deno.env.get("APPWRITE_FUNCTION_API_KEY") || Deno.env.get("APPWRITE_API_KEY");
-  const dataDbId = Deno.env.get("DATA_DATABASE_ID") || Deno.env.get("APPWRITE_DATABASE_ID");
-  const memoryDbId = Deno.env.get("MEMORYLANES_DATABASE_ID");
-  const encryptionKey = Deno.env.get("MEMORYLANES_ENCRYPTION_KEY");
-  const vertexProjectId = Deno.env.get("VERTEX_AI_PROJECT_ID");
+const requireEnv = () => {
+  const endpoint = getEnv("APPWRITE_FUNCTION_API_ENDPOINT") || getEnv("APPWRITE_ENDPOINT");
+  const projectId = getEnv("APPWRITE_FUNCTION_PROJECT_ID") || getEnv("APPWRITE_PROJECT_ID");
+  const apiKey = getEnv("APPWRITE_FUNCTION_API_KEY") || getEnv("APPWRITE_API_KEY");
+  const dataDbId = getEnv("DATA_DATABASE_ID") || getEnv("APPWRITE_DATABASE_ID");
+  const memoryDbId = getEnv("MEMORYLANES_DATABASE_ID");
+  const encryptionKey = getEnv("MEMORYLANES_ENCRYPTION_KEY");
+  const vertexProjectId = getEnv("VERTEX_AI_PROJECT_ID");
 
-  const missing: string[] = [];
+  const missing = [];
   if (!endpoint) missing.push("APPWRITE_FUNCTION_API_ENDPOINT / APPWRITE_ENDPOINT");
   if (!projectId) missing.push("APPWRITE_FUNCTION_PROJECT_ID / APPWRITE_PROJECT_ID");
   if (!apiKey) missing.push("APPWRITE_FUNCTION_API_KEY / APPWRITE_API_KEY");
@@ -227,8 +158,8 @@ const requireEnv = (): Env => {
   if (!encryptionKey) missing.push("MEMORYLANES_ENCRYPTION_KEY");
   if (!vertexProjectId) missing.push("VERTEX_AI_PROJECT_ID");
 
-  const saJson = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_JSON");
-  const staticToken = Deno.env.get("VERTEX_AI_ACCESS_TOKEN");
+  const saJson = getEnv("GOOGLE_SERVICE_ACCOUNT_JSON");
+  const staticToken = getEnv("VERTEX_AI_ACCESS_TOKEN");
   if (!saJson && !staticToken) {
     missing.push("GOOGLE_SERVICE_ACCOUNT_JSON (or VERTEX_AI_ACCESS_TOKEN)");
   }
@@ -238,28 +169,28 @@ const requireEnv = (): Env => {
   }
 
   return {
-    APPWRITE_ENDPOINT: endpoint!,
-    APPWRITE_PROJECT_ID: projectId!,
-    APPWRITE_API_KEY: apiKey!,
-    DATA_DATABASE_ID: dataDbId!,
-    PROFILES_COLLECTION_ID: Deno.env.get("PROFILES_COLLECTION_ID") || Deno.env.get("DATA_PROFILES_TABLE_ID") || "682b517c00313d768786",
-    HABIT_COLLECTION_ID: Deno.env.get("HABIT_COLLECTION_ID") || "68a1c7e0000154c39c82",
-    WRAPPED_COLLECTION_ID: Deno.env.get("WRAPPED_COLLECTION_ID") || "wrapped_2026",
-    MEMORYLANES_DATABASE_ID: memoryDbId!,
-    MEMORYLANES_ENCRYPTION_KEY: encryptionKey!,
-    MEMORYLANES_LEGACY_TABLE_PREFIX: Deno.env.get("MEMORYLANES_LEGACY_TABLE_PREFIX") || "user_",
-    VERTEX_AI_PROJECT_ID: vertexProjectId!,
-    VERTEX_AI_LOCATION: Deno.env.get("VERTEX_AI_LOCATION") || "us-central1",
-    VERTEX_AI_MODEL: Deno.env.get("VERTEX_AI_MODEL") || "gemini-4-carbon",
+    APPWRITE_ENDPOINT: endpoint,
+    APPWRITE_PROJECT_ID: projectId,
+    APPWRITE_API_KEY: apiKey,
+    DATA_DATABASE_ID: dataDbId,
+    PROFILES_COLLECTION_ID: getEnv("PROFILES_COLLECTION_ID") || getEnv("DATA_PROFILES_TABLE_ID") || "682b517c00313d768786",
+    HABIT_COLLECTION_ID: getEnv("HABIT_COLLECTION_ID") || "68a1c7e0000154c39c82",
+    WRAPPED_COLLECTION_ID: getEnv("WRAPPED_COLLECTION_ID") || "wrapped_2026",
+    MEMORYLANES_DATABASE_ID: memoryDbId,
+    MEMORYLANES_ENCRYPTION_KEY: encryptionKey,
+    MEMORYLANES_LEGACY_TABLE_PREFIX: getEnv("MEMORYLANES_LEGACY_TABLE_PREFIX") || "user_",
+    VERTEX_AI_PROJECT_ID: vertexProjectId,
+    VERTEX_AI_LOCATION: getEnv("VERTEX_AI_LOCATION") || "us-central1",
+    VERTEX_AI_MODEL: getEnv("VERTEX_AI_MODEL") || "gemini-4-carbon",
     GOOGLE_SERVICE_ACCOUNT_JSON: saJson,
     VERTEX_AI_ACCESS_TOKEN: staticToken,
-    WRAPPED_APP_URL: (Deno.env.get("WRAPPED_APP_URL") || "https://wrap.aurachieve.com").replace(/\/$/, ""),
+    WRAPPED_APP_URL: (getEnv("WRAPPED_APP_URL") || "https://wrap.aurachieve.com").replace(/\/$/, ""),
   };
 };
 
 // --- Appwrite REST Client ---
 
-const createAppwriteClient = (env: Env) => {
+const createAppwriteClient = (env) => {
   const baseUrl = env.APPWRITE_ENDPOINT.replace(/\/$/, "").replace(/\/v\d+$/, "");
   const headers = {
     "X-Appwrite-Project": env.APPWRITE_PROJECT_ID,
@@ -267,7 +198,7 @@ const createAppwriteClient = (env: Env) => {
     "Content-Type": "application/json",
   };
 
-  const request = async <T>(method: string, path: string, body?: unknown, queries: string[] = []): Promise<T> => {
+  const request = async (method, path, body, queries = []) => {
     const qs = queries.length ? `?${queries.map((q) => `queries[]=${encodeURIComponent(q)}`).join("&")}` : "";
     const res = await fetch(`${baseUrl}${path}${qs}`, {
       method,
@@ -276,31 +207,26 @@ const createAppwriteClient = (env: Env) => {
     });
     if (!res.ok) {
       const text = await res.text();
-      const err = new Error(`${method} ${path} failed (${res.status}): ${text}`) as Error & { status?: number };
+      const err = new Error(`${method} ${path} failed (${res.status}): ${text}`);
       err.status = res.status;
       throw err;
     }
-    if (res.status === 204) return {} as T;
-    return (await res.json()) as T;
+    if (res.status === 204) return {};
+    return await res.json();
   };
 
   return {
-    get: <T>(path: string, queries: string[] = []) => request<T>("GET", path, undefined, queries),
-    post: <T>(path: string, body: unknown) => request<T>("POST", path, body),
+    get: (path, queries = []) => request("GET", path, undefined, queries),
+    post: (path, body) => request("POST", path, body),
   };
 };
 
-const listAllDocuments = async <T>(
-  appwrite: ReturnType<typeof createAppwriteClient>,
-  databaseId: string,
-  collectionId: string,
-  extraQueries: string[] = [],
-): Promise<T[]> => {
-  const out: T[] = [];
+const listAllDocuments = async (appwrite, databaseId, collectionId, extraQueries = []) => {
+  const out = [];
   let offset = 0;
   const limit = 100;
   while (true) {
-    const res = await appwrite.get<{ documents?: T[] }>(
+    const res = await appwrite.get(
       `/v1/databases/${databaseId}/collections/${collectionId}/documents`,
       [...extraQueries, JSON.stringify({ method: "limit", values: [limit] }), JSON.stringify({ method: "offset", values: [offset] })],
     );
@@ -312,16 +238,12 @@ const listAllDocuments = async <T>(
   return out;
 };
 
-const ensureWrappedCollection = async (
-  appwrite: ReturnType<typeof createAppwriteClient>,
-  databaseId: string,
-  collectionId: string,
-): Promise<void> => {
+const ensureWrappedCollection = async (appwrite, databaseId, collectionId) => {
   try {
     await appwrite.get(`/v1/databases/${databaseId}/collections/${collectionId}`);
     return;
   } catch (err) {
-    if ((err as { status?: number }).status !== 404) throw err;
+    if (err?.status !== 404) throw err;
   }
 
   await appwrite.post(`/v1/databases/${databaseId}/collections`, {
@@ -351,35 +273,34 @@ const ensureWrappedCollection = async (
     required: true,
   });
 
-  // Brief pause so Appwrite finishes provisioning attributes before first write
   await new Promise((r) => setTimeout(r, 2000));
 };
 
 // --- AES-256-GCM Decryption for Non-E2EE Memory Lanes ---
 
-const fromBase64 = (value: string): Uint8Array => {
+const fromBase64 = (value) => {
   const binary = atob(value);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
   return bytes;
 };
 
-const concatBytes = (a: Uint8Array, b: Uint8Array): Uint8Array => {
+const concatBytes = (a, b) => {
   const out = new Uint8Array(a.length + b.length);
   out.set(a, 0);
   out.set(b, a.length);
   return out;
 };
 
-let cachedAesKey: CryptoKey | null = null;
-const getAesKey = async (secret: string): Promise<CryptoKey> => {
+let cachedAesKey = null;
+const getAesKey = async (secret) => {
   if (cachedAesKey) return cachedAesKey;
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
-  cachedAesKey = await crypto.subtle.importKey("raw", digest, { name: "AES-GCM" }, false, ["decrypt"]);
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
+  cachedAesKey = await globalThis.crypto.subtle.importKey("raw", digest, { name: "AES-GCM" }, false, ["decrypt"]);
   return cachedAesKey;
 };
 
-const decryptMemoryField = async (value: string | undefined, secret: string): Promise<{ text: string; failed: boolean }> => {
+const decryptMemoryField = async (value, secret) => {
   if (!value || typeof value !== "string") return { text: "", failed: false };
   const parts = value.split(".");
   if (parts.length !== 3) return { text: value, failed: false };
@@ -388,10 +309,10 @@ const decryptMemoryField = async (value: string | undefined, secret: string): Pr
     const iv = fromBase64(ivB64);
     const payload = concatBytes(fromBase64(ctB64), fromBase64(tagB64));
     const key = await getAesKey(secret);
-    const decrypted = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: iv as BufferSource, tagLength: 128 },
+    const decrypted = await globalThis.crypto.subtle.decrypt(
+      { name: "AES-GCM", iv, tagLength: 128 },
       key,
-      payload as BufferSource,
+      payload,
     );
     return { text: new TextDecoder().decode(new Uint8Array(decrypted)), failed: false };
   } catch {
@@ -403,7 +324,7 @@ const decryptMemoryField = async (value: string | undefined, secret: string): Pr
 
 const LISTENED_TO_REGEX = /%%LISTENED_TO:(\{[\s\S]*?\})%%/g;
 
-const extractTrackIdFromUrl = (url?: string): string => {
+const extractTrackIdFromUrl = (url) => {
   if (!url) return "";
   try {
     const u = new URL(url);
@@ -413,7 +334,7 @@ const extractTrackIdFromUrl = (url?: string): string => {
   }
 };
 
-const parseQuillOrPlainText = (raw: string): string => {
+const parseQuillOrPlainText = (raw) => {
   const trimmed = raw.trim();
   if (!trimmed.startsWith("[")) return trimmed;
   try {
@@ -430,8 +351,8 @@ const parseQuillOrPlainText = (raw: string): string => {
   return trimmed;
 };
 
-const parseDescriptionAndTracks = (rawDesc: string): { cleanText: string; tracks: ItunesTrack[] } => {
-  const tracks: ItunesTrack[] = [];
+const parseDescriptionAndTracks = (rawDesc) => {
+  const tracks = [];
   const withoutMarkers = rawDesc.replace(LISTENED_TO_REGEX, (_match, jsonStr) => {
     try {
       const data = JSON.parse(jsonStr);
@@ -459,7 +380,7 @@ const parseDescriptionAndTracks = (rawDesc: string): { cleanText: string; tracks
 
 // --- Pre-Compute Exact 2026 Stats ---
 
-const getTimeOfDayBucket = (date: Date): string => {
+const getTimeOfDayBucket = (date) => {
   const h = date.getUTCHours();
   if (h >= 5 && h < 9) return "Early Morning (5am-9am UTC)";
   if (h >= 9 && h < 12) return "Morning (9am-12pm UTC)";
@@ -468,7 +389,7 @@ const getTimeOfDayBucket = (date: Date): string => {
   return "Late Night (9pm-5am UTC)";
 };
 
-const computeLongestStreak = (isoDates: string[]): number => {
+const computeLongestStreak = (isoDates) => {
   const uniqueDays = Array.from(new Set(isoDates.map((d) => d.slice(0, 10)))).sort();
   if (uniqueDays.length === 0) return 0;
   let maxStreak = 1;
@@ -486,7 +407,7 @@ const computeLongestStreak = (isoDates: string[]): number => {
   return maxStreak;
 };
 
-const countHabitsCompleted = (habits: HabitDoc[]): number => {
+const countHabitsCompleted = (habits) => {
   let total = 0;
   for (const h of habits) {
     if (typeof h.completedDays === "string" && h.completedDays.includes("2026-")) {
@@ -503,27 +424,27 @@ const countHabitsCompleted = (habits: HabitDoc[]): number => {
 
 // --- Vertex AI OAuth2 + Stateless GenerateContent ---
 
-const base64UrlEncode = (input: Uint8Array | string): string => {
+const base64UrlEncode = (input) => {
   const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input;
   let binary = "";
   for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 };
 
-const pemToPkcs8 = (pem: string): ArrayBuffer => {
+const pemToPkcs8 = (pem) => {
   const b64 = pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
   const bytes = fromBase64(b64);
-  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 };
 
-let cachedVertexToken: { token: string; expMs: number } | null = null;
-const getVertexAccessToken = async (env: Env): Promise<string> => {
+let cachedVertexToken = null;
+const getVertexAccessToken = async (env) => {
   if (env.VERTEX_AI_ACCESS_TOKEN) return env.VERTEX_AI_ACCESS_TOKEN;
   if (cachedVertexToken && Date.now() < cachedVertexToken.expMs - 60_000) {
     return cachedVertexToken.token;
   }
 
-  const sa = JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON!);
+  const sa = JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON);
   const nowSec = Math.floor(Date.now() / 1000);
   const header = base64UrlEncode(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = base64UrlEncode(
@@ -537,14 +458,14 @@ const getVertexAccessToken = async (env: Env): Promise<string> => {
   );
 
   const signingInput = `${header}.${claim}`;
-  const key = await crypto.subtle.importKey(
+  const key = await globalThis.crypto.subtle.importKey(
     "pkcs8",
     pemToPkcs8(sa.private_key),
     { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
     false,
     ["sign"],
   );
-  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(signingInput));
+  const sig = await globalThis.crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(signingInput));
   const jwt = `${signingInput}.${base64UrlEncode(new Uint8Array(sig))}`;
 
   const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
@@ -555,16 +476,12 @@ const getVertexAccessToken = async (env: Env): Promise<string> => {
   if (!tokenRes.ok) {
     throw new Error(`Google OAuth token exchange failed: ${tokenRes.status} ${await tokenRes.text()}`);
   }
-  const tokenData = (await tokenRes.json()) as { access_token: string; expires_in: number };
+  const tokenData = await tokenRes.json();
   cachedVertexToken = { token: tokenData.access_token, expMs: Date.now() + (tokenData.expires_in || 3600) * 1000 };
   return cachedVertexToken.token;
 };
 
-const callVertexGemini = async (
-  env: Env,
-  stats: PrecomputedStats,
-  anonymousEntries: Array<{ date: string; timeOfDay: string; mood: string; tag: string; title: string; text: string; song?: string }>,
-) => {
+const callVertexGemini = async (env, stats, anonymousEntries) => {
   const token = await getVertexAccessToken(env);
   const url = `https://${env.VERTEX_AI_LOCATION}-aiplatform.googleapis.com/v1/projects/${env.VERTEX_AI_PROJECT_ID}/locations/${env.VERTEX_AI_LOCATION}/publishers/google/models/${env.VERTEX_AI_MODEL}:generateContent`;
 
@@ -591,9 +508,7 @@ const callVertexGemini = async (
     throw new Error(`Vertex AI generateContent failed (${res.status}): ${await res.text()}`);
   }
 
-  const data = (await res.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
+  const data = await res.json();
   const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawJson) throw new Error("Vertex AI returned empty response");
   return JSON.parse(rawJson);
@@ -601,15 +516,10 @@ const callVertexGemini = async (
 
 // --- Email Template ---
 
-const escapeHtml = (s: string): string =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const escapeHtml = (s) =>
+  String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const buildWrappedEmailHtml = (
-  firstName: string,
-  archetypeTitle: string,
-  topSong: TrackStat | undefined,
-  appUrl: string,
-): string => {
+const buildWrappedEmailHtml = (firstName, archetypeTitle, topSong, appUrl) => {
   const songBlock = topSong
     ? `<div style="margin:24px 0;padding:16px;border-radius:14px;background:#1d192b;border:1px solid #352d4d;display:flex;align-items:center;">
         ${topSong.artworkUrl ? `<img src="${escapeHtml(topSong.artworkUrl)}" alt="Album art" width="56" height="56" style="border-radius:8px;margin-right:14px;vertical-align:middle;" />` : ""}
@@ -660,30 +570,21 @@ const buildWrappedEmailHtml = (
 
 // --- Per-User Processing ---
 
-const resolveMemoryCollectionIds = async (
-  appwrite: ReturnType<typeof createAppwriteClient>,
-  env: Env,
-  userId: string,
-): Promise<string[]> => {
+const resolveMemoryCollectionIds = async (appwrite, env, userId) => {
   const candidates = Array.from(new Set([userId, `${env.MEMORYLANES_LEGACY_TABLE_PREFIX}${userId}`]));
-  const found: string[] = [];
+  const found = [];
   for (const colId of candidates) {
     try {
       await appwrite.get(`/v1/databases/${env.MEMORYLANES_DATABASE_ID}/collections/${colId}`);
       found.push(colId);
     } catch (err) {
-      if ((err as { status?: number }).status !== 404) throw err;
+      if (err?.status !== 404) throw err;
     }
   }
   return found;
 };
 
-const processUser = async (
-  appwrite: ReturnType<typeof createAppwriteClient>,
-  env: Env,
-  profile: ProfileDoc,
-  dryRun: boolean,
-): Promise<{ status: string; reason?: string }> => {
+const processUser = async (appwrite, env, profile, dryRun) => {
   const userId = profile.userId || profile.$id;
 
   // 1. Strict E2EE Privacy Filter
@@ -696,7 +597,7 @@ const processUser = async (
     await appwrite.get(`/v1/databases/${env.DATA_DATABASE_ID}/collections/${env.WRAPPED_COLLECTION_ID}/documents/${userId}`);
     return { status: "skipped", reason: "already_generated" };
   } catch (err) {
-    if ((err as { status?: number }).status !== 404) throw err;
+    if (err?.status !== 404) throw err;
   }
 
   // 3. Fetch personal Memory Lane collections (current + legacy user_ prefix) & filter to 2026
@@ -705,10 +606,10 @@ const processUser = async (
     return { status: "skipped", reason: "no_memory_lane" };
   }
 
-  const seenDocIds = new Set<string>();
-  const allMemories: MemoryDoc[] = [];
+  const seenDocIds = new Set();
+  const allMemories = [];
   for (const memColId of memColIds) {
-    const docs = await listAllDocuments<MemoryDoc>(appwrite, env.MEMORYLANES_DATABASE_ID, memColId);
+    const docs = await listAllDocuments(appwrite, env.MEMORYLANES_DATABASE_ID, memColId);
     for (const d of docs) {
       if (!seenDocIds.has(d.$id)) {
         seenDocIds.add(d.$id);
@@ -716,6 +617,7 @@ const processUser = async (
       }
     }
   }
+
   const memories2026 = allMemories
     .map((doc) => ({ doc, rawDate: doc.createdAt || doc.$createdAt || "" }))
     .filter(({ rawDate }) => {
@@ -729,20 +631,12 @@ const processUser = async (
   }
 
   // 4. Decrypt & anonymize entries, extract iTunes tracks
-  const monthCounts = new Array<number>(12).fill(0);
-  const todCounts = new Map<string, number>();
-  const trackMap = new Map<string, TrackStat>();
-  const artistCounts = new Map<string, number>();
-  const entryIsoDates: string[] = [];
-  const anonymousEntries: Array<{
-    date: string;
-    timeOfDay: string;
-    mood: string;
-    tag: string;
-    title: string;
-    text: string;
-    song?: string;
-  }> = [];
+  const monthCounts = new Array(12).fill(0);
+  const todCounts = new Map();
+  const trackMap = new Map();
+  const artistCounts = new Map();
+  const entryIsoDates = [];
+  const anonymousEntries = [];
 
   for (const { doc, rawDate } of memories2026) {
     const titleDec = await decryptMemoryField(doc.name, env.MEMORYLANES_ENCRYPTION_KEY);
@@ -750,7 +644,6 @@ const processUser = async (
     const moodDec = await decryptMemoryField(doc.mood, env.MEMORYLANES_ENCRYPTION_KEY);
     const tagDec = await decryptMemoryField(doc.tag, env.MEMORYLANES_ENCRYPTION_KEY);
 
-    // Safety net: skip any entry that fails server-side decryption (indicates E2EE ciphertext)
     if (titleDec.failed || descDec.failed) {
       continue;
     }
@@ -793,7 +686,7 @@ const processUser = async (
   }
 
   // 5. Pre-compute exact stats
-  const habits = await listAllDocuments<HabitDoc>(
+  const habits = await listAllDocuments(
     appwrite,
     env.DATA_DATABASE_ID,
     env.HABIT_COLLECTION_ID,
@@ -816,7 +709,7 @@ const processUser = async (
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
 
-  const stats: PrecomputedStats = {
+  const stats = {
     year: YEAR,
     totalJournalEntries: anonymousEntries.length,
     longestJournalingStreak: computeLongestStreak(entryIsoDates),
@@ -870,17 +763,7 @@ const processUser = async (
   return { status: "generated" };
 };
 
-export default async ({
-  req,
-  res,
-  log,
-  error,
-}: {
-  req?: { body?: string; bodyJson?: { userId?: string; dryRun?: boolean } };
-  res: { json: (data: unknown, status?: number) => unknown };
-  log?: (msg: string) => void;
-  error?: (msg: string) => void;
-}) => {
+export default async ({ req, res, log, error }) => {
   const writeLog = log || console.log;
   const writeErr = error || console.error;
 
@@ -888,7 +771,7 @@ export default async ({
     const env = requireEnv();
     const appwrite = createAppwriteClient(env);
 
-    let targetUserId: string | undefined;
+    let targetUserId;
     let dryRun = false;
     const payload = req?.bodyJson || (req?.body ? JSON.parse(req.body) : undefined);
     if (payload && typeof payload === "object") {
@@ -901,10 +784,10 @@ export default async ({
     }
 
     const profiles = targetUserId
-      ? [await appwrite.get<ProfileDoc>(`/v1/databases/${env.DATA_DATABASE_ID}/collections/${env.PROFILES_COLLECTION_ID}/documents/${targetUserId}`)]
-      : await listAllDocuments<ProfileDoc>(appwrite, env.DATA_DATABASE_ID, env.PROFILES_COLLECTION_ID);
+      ? [await appwrite.get(`/v1/databases/${env.DATA_DATABASE_ID}/collections/${env.PROFILES_COLLECTION_ID}/documents/${targetUserId}`)]
+      : await listAllDocuments(appwrite, env.DATA_DATABASE_ID, env.PROFILES_COLLECTION_ID);
 
-    const summary = { totalProfiles: profiles.length, generated: 0, skipped: 0, failed: 0, details: [] as unknown[] };
+    const summary = { totalProfiles: profiles.length, generated: 0, skipped: 0, failed: 0, details: [] };
 
     for (const profile of profiles) {
       const uid = profile.userId || profile.$id;
