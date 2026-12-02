@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AurAchieve Wrapped 2026</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2/dist/iife/sdk.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main id="app">
+    <!-- Auth / Landing View -->
+    <section id="auth-view" class="auth-screen">
+      <div class="auth-card">
+        <span class="eyebrow">AurAchieve Wrapped</span>
+        <h1>Your 2026 Story</h1>
+        <p class="subtitle">Sign in with your AurAchieve account to unlock your private 2026 year-in-review and soundtrack.</p>
+        <form id="login-form">
+          <input id="email" type="email" placeholder="Email address" required autocomplete="email" />
+          <input id="password" type="password" placeholder="Password" required autocomplete="current-password" />
+          <button type="submit" class="btn-primary">Open My 2026 Wrapped</button>
+        </form>
+        <p id="auth-error" class="error-text" hidden></p>
+        <div class="divider"><span>or</span></div>
+        <button id="demo-btn" type="button" class="btn-secondary">Preview Interactive Demo</button>
+      </div>
+    </section>
+
+    <!-- Story Player View -->
+    <section id="story-view" class="story-shell" hidden>
+      <div class="progress-bar" id="progress-bar"></div>
+
+      <header class="story-header">
+        <span class="brand-pill">AurAchieve · 2026</span>
+        <div class="header-actions">
+          <button id="audio-toggle" class="icon-btn" type="button" title="Toggle soundtrack">🔊</button>
+          <button id="logout-btn" class="icon-btn" type="button" title="Sign out">✕</button>
+        </div>
+      </header>
+
+      <div id="slide-stage" class="slide-stage"></div>
+
+      <footer class="story-footer">
+        <div id="now-playing" class="now-playing" hidden>
+          <img id="np-art" src="" alt="Album art" />
+          <div class="np-meta">
+            <span id="np-track" class="np-track"></span>
+            <span id="np-artist" class="np-artist"></span>
+          </div>
+        </div>
+        <div class="nav-controls">
+          <button id="prev-btn" type="button" class="nav-btn">← Prev</button>
+          <span id="slide-counter" class="slide-counter">1 / 7</span>
+          <button id="next-btn" type="button" class="nav-btn">Next →</button>
+        </div>
+      </footer>
+
+      <audio id="bg-audio" loop preload="auto"></audio>
+    </section>
+  </main>
+</body>
+</html>
