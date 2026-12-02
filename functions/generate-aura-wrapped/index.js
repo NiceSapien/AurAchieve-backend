@@ -180,7 +180,7 @@ const requireEnv = () => {
     MEMORYLANES_ENCRYPTION_KEY: encryptionKey,
     MEMORYLANES_LEGACY_TABLE_PREFIX: getEnv("MEMORYLANES_LEGACY_TABLE_PREFIX") || "user_",
     VERTEX_AI_PROJECT_ID: vertexProjectId,
-    VERTEX_AI_LOCATION: getEnv("VERTEX_AI_LOCATION") || "us-central1",
+    VERTEX_AI_LOCATION: getEnv("VERTEX_AI_LOCATION") || "us",
     VERTEX_AI_MODEL: getEnv("VERTEX_AI_MODEL") || "gemini-4-carbon",
     GOOGLE_SERVICE_ACCOUNT_JSON: saJson,
     VERTEX_AI_ACCESS_TOKEN: staticToken,
@@ -481,9 +481,16 @@ const getVertexAccessToken = async (env) => {
   return cachedVertexToken.token;
 };
 
+const getVertexEndpointHost = (location) => {
+  if (location === "global") return "aiplatform.googleapis.com";
+  if (location === "us" || location === "eu") return `aiplatform.${location}.rep.googleapis.com`;
+  return `${location}-aiplatform.googleapis.com`;
+};
+
 const callVertexGemini = async (env, stats, anonymousEntries) => {
   const token = await getVertexAccessToken(env);
-  const url = `https://${env.VERTEX_AI_LOCATION}-aiplatform.googleapis.com/v1/projects/${env.VERTEX_AI_PROJECT_ID}/locations/${env.VERTEX_AI_LOCATION}/publishers/google/models/${env.VERTEX_AI_MODEL}:generateContent`;
+  const host = getVertexEndpointHost(env.VERTEX_AI_LOCATION);
+  const url = `https://${host}/v1/projects/${env.VERTEX_AI_PROJECT_ID}/locations/${env.VERTEX_AI_LOCATION}/publishers/google/models/${env.VERTEX_AI_MODEL}:generateContent`;
 
   const userPayload = JSON.stringify({ stats, journalEntries: anonymousEntries });
   const body = {

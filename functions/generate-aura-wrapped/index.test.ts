@@ -31,7 +31,7 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, pre-computes stats, anony
   Deno.env.set("HABIT_COLLECTION_ID", "habits");
   Deno.env.set("WRAPPED_COLLECTION_ID", "wrapped_2026");
   Deno.env.set("VERTEX_AI_PROJECT_ID", "gcp-proj");
-  Deno.env.set("VERTEX_AI_LOCATION", "us-central1");
+  Deno.env.set("VERTEX_AI_LOCATION", "us");
   Deno.env.set("VERTEX_AI_MODEL", "gemini-4-carbon");
   Deno.env.set("VERTEX_AI_ACCESS_TOKEN", "mock-token");
   Deno.env.set("WRAPPED_APP_URL", "https://wrap.aurachieve.com");
@@ -119,7 +119,7 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, pre-computes stats, anony
         documents: [{ $id: "h1", userId: "user_ok", completedTimes: 12, completedDays: "2026-10-01,2026-10-02" }],
       }), { status: 200 });
     }
-    if (url.includes("aiplatform.googleapis.com")) {
+    if (url.includes("aiplatform.googleapis.com") || url.includes("aiplatform.us.rep.googleapis.com")) {
       vertexPayloads.push({ url, body: parsedBody });
       return new Response(JSON.stringify({
         candidates: [{
@@ -160,9 +160,9 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, pre-computes stats, anony
     assertEquals(firstRun.data.skipped, 2);
     assertEquals(firstRun.data.failed, 0);
 
-    // Verify Vertex AI call: stateless, regional, no PII
+    // Verify Vertex AI call: stateless, multi-region us, no PII
     assertEquals(vertexPayloads.length, 1);
-    assertMatch(vertexPayloads[0].url, /^https:\/\/us-central1-aiplatform\.googleapis\.com\/v1\/projects\/gcp-proj\/locations\/us-central1\/publishers\/google\/models\/gemini-4-carbon:generateContent$/);
+    assertMatch(vertexPayloads[0].url, /^https:\/\/aiplatform\.us\.rep\.googleapis\.com\/v1\/projects\/gcp-proj\/locations\/us\/publishers\/google\/models\/gemini-4-carbon:generateContent$/);
     const sentPrompt = JSON.stringify(vertexPayloads[0].body.contents);
     assertEquals(sentPrompt.includes("Alex Rivera"), false);
     assertEquals(sentPrompt.includes("alex@example.com"), false);

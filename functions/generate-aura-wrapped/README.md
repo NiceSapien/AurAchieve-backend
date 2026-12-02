@@ -17,7 +17,7 @@ Scheduled / manual Appwrite Function (Node.js 26, zero dependencies) that builds
 
 ### Optional Environment Variables
 - `VERTEX_AI_MODEL`: Defaults to `gemini-4-carbon` (switch to `gemini-4-neon` if trial quota limits apply)
-- `VERTEX_AI_LOCATION`: Defaults to `us-central1` (regional endpoint for data residency)
+- `VERTEX_AI_LOCATION`: Defaults to `us` (Gemini 4 models use `us`, `eu`, or `global`, not `us-central1`)
 - `WRAPPED_APP_URL`: Defaults to `https://wrap.aurachieve.com`
 - `WRAPPED_COLLECTION_ID`: Defaults to `wrapped_2026` (auto-created with `documentSecurity: true` on first run)
 - `PROFILES_COLLECTION_ID`: Defaults to `682b517c00313d768786`
