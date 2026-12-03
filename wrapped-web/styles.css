@@ -285,11 +285,33 @@ html, body {
   font-weight: 500;
 }
 
-/* Slide 1: Acoustic ripples */
+/* Slide 1: Acoustic ripples + Put on your headphones */
 .slide1-wrap {
   position: relative;
   text-align: center;
   padding: 28px 0;
+}
+
+.headphones-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 255, 77, 0.32);
+  background: rgba(200, 255, 77, 0.08);
+  color: #c8ff4d;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 16px;
+  animation: fadeSlideIn 0.7s ease forwards;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .acoustic-ripple {
@@ -595,7 +617,82 @@ html, body {
   transform: scale(1);
 }
 
-/* Slide 7: Aura Archetype & Unrelated Quote */
+/* Second-to-last slide: Here's to 2027 -> Write On. -> AurAchieve Wrapped 2026 */
+.toast-2027-stage {
+  position: relative;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.toast-phrase {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(34px, 9.5vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  opacity: 0;
+}
+
+.toast-phrase.p1 {
+  color: #ffffff;
+  animation: phraseFadeInOut 2.1s ease 0.1s forwards;
+}
+
+.toast-phrase.p2 {
+  color: #c8ff4d;
+  animation: phraseFadeInOut 2.0s ease 2.2s forwards;
+}
+
+.toast-phrase.p3 {
+  color: #ffd166;
+  font-size: clamp(28px, 8vw, 42px);
+  animation: phraseFadeHold 1.1s ease 4.2s forwards;
+}
+
+@keyframes phraseFadeInOut {
+  0% { opacity: 0; transform: translateY(14px); }
+  22% { opacity: 1; transform: translateY(0); }
+  75% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+@keyframes phraseFadeHold {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.lessons-list {
+  margin: 16px auto 0;
+  text-align: left;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.lesson-item {
+  padding: 10px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  line-height: 1.4;
+  color: #ececec;
+  display: flex;
+  gap: 10px;
+}
+
+.lesson-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Slide 7: Closing & Lessons */
 .archetype-wrap { text-align: center; }
 
 .aura-emblem {

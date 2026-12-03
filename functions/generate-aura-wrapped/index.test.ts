@@ -197,13 +197,21 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, life showcase separation,
     assertEquals(savedStats.mediaFiles.some((m: { fileId: string; kind: string }) => m.fileId === "video_turn.mp4" && m.kind === "video"), true);
     assertEquals(savedStats.mediaFiles.some((m: { fileId: string; kind: string }) => m.fileId === "image_happy.webp" && m.kind === "image"), true);
 
-    // Heavy entry m0 must be stripped from happy slide entry_id / entry_ids
-    const happySlide = savedSlides.slides.find((s: { mood_tone: string }) => s.mood_tone === "happy");
-    assertEquals(happySlide.entry_id, "");
-    assertEquals(happySlide.entry_ids, ["m2"]);
-    assertEquals(savedSlides.slides.length >= 5 && savedSlides.slides.length <= 25, true);
+    // All happy memories are kept (fond memories related to heavy events before, purely happy at end)
+    const happySlide = savedSlides.slides.find((s: { mood_tone: string; type: string }) => s.mood_tone === "happy" && s.type === "chapter_story");
+    assertEquals(happySlide.entry_ids, ["m0", "m2"]);
 
-    // Distinct tracks enforced across slides when 3 songs exist
+    // Second-to-last slide is toast_2027; final slide ends with Tina Turner "The Best" (697409668)
+    const len = savedSlides.slides.length;
+    assertEquals(len >= 5 && len <= 25, true);
+    assertEquals(savedSlides.slides[len - 2].type, "toast_2027");
+    assertEquals(savedSlides.slides[len - 2].headline, "Here's to 2027.");
+    assertEquals(savedSlides.slides[len - 2].body, "Write On.");
+    assertEquals(savedSlides.slides[len - 1].type, "closing_reflection");
+    assertEquals(savedSlides.slides[len - 1].track_id, "697409668");
+    assertEquals(savedStats.closingSong.trackName, "The Best");
+
+    // Distinct tracks enforced across story slides when 3 songs exist
     const firstThreeTracks = new Set([
       savedSlides.slides[0].track_id,
       savedSlides.slides[1].track_id,

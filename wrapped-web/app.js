@@ -5,115 +5,110 @@ const CONFIG = {
   wrappedCollectionId: "wrapped_2026",
 };
 
+const TINA_TURNER_THE_BEST = {
+  trackId: "697409668",
+  trackName: "The Best",
+  artistName: "Tina Turner",
+  artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/91/a9/3d/91a93dd8-b591-6aab-21b7-da5669f61a9c/dj.glozlwoq.jpg/300x300bb.jpg",
+  previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d7/29/28/d7292843-4fa2-d51d-1fa6-457c945d681e/mzaf_10620094978141232841.plus.aac.p.m4a",
+  peakStartSec: 8,
+  count: 1,
+};
+
+const JUSTIN_SONGS = [
+  { trackId: "1146195725", trackName: "White Ferrari", artistName: "Frank Ocean", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/45/68/bb4568f3-68cd-619d-fbcb-4e179916545d/BlondCover-Final.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b6/94/4d/b6944d5f-b66c-ef53-6fd5-8f0aaa92846c/mzaf_16355860049074950110.plus.aac.p.m4a", count: 8 },
+  { trackId: "1440818666", trackName: "Ribs", artistName: "Lorde", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/96/a5/09/96a50916-169b-724c-b722-b8c474406352/13UAAIM68691.rgb.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/13/8c/1a/138c1a93-5fdf-f1a3-c288-c0fd8d7c8d2f/mzaf_12940840614985303434.plus.aac.p.m4a", count: 7 },
+  { trackId: "635016640", trackName: "Sweater Weather", artistName: "The Neighbourhood", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/28/71/00/287100fb-5c31-0195-5343-e6b3625886d0/886443969834.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8c/37/20/8c372047-2727-8054-9411-0e4867643dd8/mzaf_10169659262182214119.plus.aac.p.m4a", count: 6 },
+  { trackId: "1217977755", trackName: "Apocalypse", artistName: "Cigarettes After Sex", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b3/5e/0f/b35e0fbe-2370-fc48-0f0c-977525e93bf2/720841214601_Cover.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b1/43/b0/b143b0ee-863a-8f7c-3c56-a67110ef1591/mzaf_10438092015459317290.plus.aac.p.m4a", count: 5 },
+  { trackId: "1806531961", trackName: "The Night We Met", artistName: "Lord Huron", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/55/41/4a/55414a18-861a-79d1-e575-5bf8cf205dbe/886445056839_Cover.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/64/b4/f3/64b4f3e5-d4f9-ec10-e6af-b6c26bde9b47/mzaf_8621887946764980860.plus.aac.p.m4a", count: 5 },
+  { trackId: "1776748883", trackName: "Glimpse of Us", artistName: "Joji", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d0/2a/43/d02a433a-3ab8-9a94-b07d-1dc599b64966/93624864387.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0c/53/c2/0c53c240-300a-5ddf-fc86-3a54e1b73a78/mzaf_13555682862214742934.plus.aac.p.m4a", count: 4 },
+  { trackId: "1256607810", trackName: "Motion Sickness", artistName: "Phoebe Bridgers", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/4c/6e/204c6ef3-8e95-4cee-2256-202ca62aebed/60220.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/88/0d/3c/880d3c6d-70f6-4628-a1dc-5b07ef90421c/mzaf_7359776133976251843.plus.aac.p.m4a", count: 4 },
+  { trackId: "997914096", trackName: "Space Song", artistName: "Beach House", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/09/e0/d5/09e0d559-0682-f0f0-5e0c-3cd11e3114fd/beachhouse_depressioncherry_2400_300.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/41/61/14/416114cc-282e-4c76-2808-a3eb9c3f973d/mzaf_6665874998714897722.plus.aac.p.m4a", count: 4 },
+  { trackId: "1494022968", trackName: "Good News", artistName: "Mac Miller", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/23/39/38/23393826-762f-ec76-dc1e-9344f647c958/093624905981.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/55/80/7d/55807d1d-19d4-481c-0b36-24120ad3623b/mzaf_16364320153408868703.plus.aac.p.m4a", count: 3 },
+  { trackId: "1122782281", trackName: "Sparks", artistName: "Coldplay", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f5/93/8c/f5938c49-964c-31d1-4b33-78b634f71fb7/190295978075.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/47/db/ce/47dbce82-d89c-0897-0da7-26d06ae7e2f2/mzaf_14852507599380441353.plus.aac.p.m4a", count: 3 },
+  { trackId: "251499791", trackName: "505", artistName: "Arctic Monkeys", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/82/90/14/829014ad-a301-62ab-bee6-f4cca4457411/mzi.hozudery.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d1/0d/ab/d10dabc8-cceb-e718-401f-01516b009460/mzaf_13845311225859403599.plus.aac.p.m4a", count: 3 },
+  { trackId: "1657869393", trackName: "Kill Bill", artistName: "SZA", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/bd/3b/a9/bd3ba9fb-9609-144f-bcfe-ead67b5f6ab3/196589564931.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/45/2b/ea/452bead6-c7f5-82d4-f5f7-ec876014b4cc/mzaf_2905911853279084717.plus.aac.p.m4a", count: 3 },
+  { trackId: "1658650499", trackName: "Snooze", artistName: "SZA", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/62/93/13/6293132e-20ff-67ab-3d1f-96bb6797a6ba/196589564955.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b3/9b/ca/b39bca57-2627-1aec-77af-cbf551205394/mzaf_4430383240210492712.plus.aac.p.m4a", count: 2 },
+  { trackId: "1438243871", trackName: "3 Nights", artistName: "Dominic Fike", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2d/37/18/2d3718e9-8620-b603-d3cc-f34ce817070d/886447290170.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/31/28/5d/31285d79-7d42-fb6b-c4bc-3a3e0758d4a4/mzaf_357422864828218768.plus.aac.p.m4a", count: 2 },
+  { trackId: "1640463908", trackName: "Delilah (pull me out of this)", artistName: "Fred again.. & Delilah Montagu", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/b0/9c/b7/b09cb72c-cca9-5d66-bc9d-a9b5e5f86b22/5054197236389.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b7/52/49/b75249d5-f30c-15bd-b6b6-2b2592a8273f/mzaf_16220054371150220513.plus.aac.p.m4a", count: 2 },
+  { trackId: "1674217008", trackName: "Midnight City", artistName: "M83", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/73/c6/ed/73c6edb3-924c-27f0-28f8-1470906d6780/cover.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/74/a2/d3/74a2d361-c6bb-9880-a8d1-d999833d2891/mzaf_15783493292556356203.plus.aac.p.m4a", count: 2 },
+  { trackId: "1739659142", trackName: "BIRDS OF A FEATHER", artistName: "Billie Eilish", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/92/9f/69/929f69f1-9977-3a44-d674-11f70c852d1b/24UMGIM36186.rgb.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/34/31/d3/3431d34e-847f-5d66-df83-0bce688d997e/mzaf_18106743962423782018.plus.aac.p.m4a", count: 2 },
+  { trackId: "1022164261", trackName: "Riptide", artistName: "Vance Joy", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7a/1c/65/7a1c6571-34e9-bb77-32be-90c72ba003c0/075679920355.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1e/de/ea/1edeea50-c0f4-9d95-f0b8-b23a1af561db/mzaf_6343110017276582270.plus.aac.p.m4a", count: 2 },
+  { trackId: "1445949267", trackName: "Sunflower", artistName: "Post Malone & Swae Lee", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/4b/30/2c/4b302cb6-7a14-5464-4e97-0577e9d0be49/18UMGIM82277.rgb.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/98/f0/d6/98f0d67e-f8bf-762d-cac7-1c6b3b6b35dd/mzaf_4543283896248560946.plus.aac.p.m4a", count: 2 },
+  { trackId: "1440892167", trackName: "Passionfruit", artistName: "Drake", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/18/9d/b8/189db80b-bfa8-89d1-1514-5fcb7e5cf8f4/00602557611526.rgb.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3d/b7/73/3db773ac-bade-82c1-c570-4a699945d1f6/mzaf_13103071700695768982.plus.aac.p.m4a", count: 2 },
+  { trackId: "1440903307", trackName: "All The Stars", artistName: "Kendrick Lamar, SZA", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4d/16/55/4d165549-3d11-86dc-fcbf-be7fe0bcadfb/18UMGIM00002.rgb.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ea/8b/2c/ea8b2cf4-95f2-b0b3-ffc5-10f4611bf98f/mzaf_6758805407695014001.plus.aac.p.m4a", count: 2 },
+  TINA_TURNER_THE_BEST,
+];
+
+const JUSTIN_MEDIA = [
+  { entryId: "j_fond_1", fileId: "j_vid_city", kind: "video", role: "fond_before", url: "https://videos.pexels.com/video-files/3326847/3326847-hd_1280_720_24fps.mp4" },
+  { entryId: "j_fond_2", fileId: "j_img_diner", kind: "image", role: "fond_before", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Brooklyn_Diner%2C_New_York_City_%282024%29-L1006207.jpg/960px-Brooklyn_Diner%2C_New_York_City_%282024%29-L1006207.jpg" },
+  { entryId: "j_heavy_1", fileId: "j_img_rain", kind: "image", role: "heavy", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Rainy_Lights.jpg/960px-Rainy_Lights.jpg" },
+  { entryId: "j_turn_1", fileId: "j_img_campus", kind: "image", role: "shift", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Scripps_College_Tulip_Tree_Walk.jpg/960px-Scripps_College_Tulip_Tree_Walk.jpg" },
+  { entryId: "j_grow_1", fileId: "j_img_coffee", kind: "image", role: "growth", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Coffee-desk-laptop-notebook_%2824244320481%29.jpg/960px-Coffee-desk-laptop-notebook_%2824244320481%29.jpg" },
+  { entryId: "j_happy_1", fileId: "j_vid_coast", kind: "video", role: "happy", url: "https://videos.pexels.com/video-files/17169505/17169505-hd_1080_1920_30fps.mp4" },
+  { entryId: "j_happy_2", fileId: "j_img_concert", kind: "image", role: "happy", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Live_rock_concert_featuring_musicians_playing_electric_guitars_on_stage_at_night_with_vibrant_lights_and_an_enthusiastic_crowd_present.jpg/960px-Live_rock_concert_featuring_musicians_playing_electric_guitars_on_stage_at_night_with_vibrant_lights_and_an_enthusiastic_crowd_present.jpg" },
+  { entryId: "j_happy_3", fileId: "j_img_friends", kind: "image", role: "happy", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/A_Sunset_shared_with_friends.jpg/960px-A_Sunset_shared_with_friends.jpg" },
+  { entryId: "j_happy_4", fileId: "j_img_ocean", kind: "image", role: "happy", url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1080&q=80" },
+];
+
+// 25-Slide Deeply Personal 2026 Preview for Justin (19)
 const DEMO_DATA = {
-  userId: "demo",
+  userId: "demo_justin",
   stats: {
-    firstName: "Aarav",
-    totalJournalEntries: 42,
-    totalWordsWritten: 6840,
-    longestJournalingStreak: 11,
-    busiestMonth: { month: "October", count: 14 },
-    mostActiveTimeOfDay: { label: "Late Night", count: 19 },
-    dominantMood: { mood: "Focused", count: 16 },
-    totalHabitsCompleted: 128,
-    firstEntry: { entryId: "demo_heavy", date: "2026-02-14", time: "01:42 UTC", title: "Starting Over" },
-    mediaFiles: [],
-    topSongs: [
-      {
-        trackId: "1571175892",
-        trackName: "Beautiful Mistakes",
-        artistName: "Maroon 5 & Megan Thee Stallion",
-        artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/69/20/10/692010ef-8e2d-0137-b060-ff4fa420062a/21UMGIM44927.rgb.jpg/300x300bb.jpg",
-        previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/28/af/66/28af66c6-a078-c347-0bfb-aeb424d71073/mzaf_6961760642750253209.plus.aac.p.m4a",
-        count: 9,
-      },
-      {
-        trackId: "1440857781",
-        trackName: "Night Changes",
-        artistName: "One Direction",
-        artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0f/0d/2e/0f0d2e24-95b4-4e80-7b65-f2a8b218e12a/886444931526.jpg/300x300bb.jpg",
-        previewUrl: "",
-        count: 6,
-      },
-    ],
+    firstName: "Justin",
+    totalJournalEntries: 54,
+    totalWordsWritten: 11420,
+    longestJournalingStreak: 16,
+    busiestMonth: { month: "September", count: 15 },
+    mostActiveTimeOfDay: { label: "Late Night", count: 29 },
+    totalHabitsCompleted: 164,
+    firstEntry: { entryId: "j_fond_1", date: "2026-01-11", time: "01:18 UTC", title: "Frozen Sidewalks" },
+    closingSong: TINA_TURNER_THE_BEST,
+    mediaFiles: JUSTIN_MEDIA,
+    topSongs: JUSTIN_SONGS,
   },
   slides: {
-    overview_title: "From heavy nights to brighter days",
-    closing_summary: "You stayed honest through every turning point and built your own momentum.",
+    overview_title: "From heartbreak and growing pains to finding your own ground at 19",
+    closing_summary: "You outgrew what broke you and started building a life that actually fits.",
     slides: [
-      {
-        type: "hook",
-        mood_tone: "neutral",
-        kicker: "2026 AurAchieve Wrapped",
-        headline: "Buckle up, Aarav.",
-        body: "From heavy nights to brighter days—every chapter you lived in 2026.",
-        track_id: "1571175892",
-      },
-      {
-        type: "year_overview",
-        mood_tone: "shift",
-        kicker: "The Full Arc",
-        headline: "6,840 words lived.",
-        body: "You started the year carrying real weight, switched environments, and finished on your own terms.",
-        track_id: "1440857781",
-      },
-      {
-        type: "chapter_morph",
-        mood_tone: "heavy",
-        kicker: "Chapter 01 · Heavy Nights",
-        headline: "February changed everything.",
-        body: "Walking away from what hurt wasn't neat, and those late-night entries didn't pretend it was.",
-        date_label: "2026-02-14",
-        entry_id: "demo_heavy",
-        track_id: "1440857781",
-      },
-      {
-        type: "chapter_story",
-        mood_tone: "shift",
-        kicker: "Chapter 02 · New Ground",
-        headline: "A brand-new school.",
-        body: "Closing out 10th grade meant leaving familiar hallways and stepping into a completely new city and routine.",
-        date_label: "2026-04-08",
-        track_id: "1571175892",
-      },
-      {
-        type: "vibe_quiz",
-        mood_tone: "shift",
-        kicker: "The Shift",
-        headline: "Guess your #1 mood in 2026",
-        body: "Even after a turbulent spring, Focused led your year—you refused to stall out.",
-        track_id: "1571175892",
-      },
-      {
-        type: "top_list",
-        mood_tone: "growth",
-        kicker: "How You Grew",
-        headline: "What defined your 2026",
-        items: [
-          { title: "Kept shipping code", sub: "Refused to let your projects die when schedules got tight.", track_id: "1571175892" },
-          { title: "Settled into a new city", sub: "Adjusted to a new place and new people one week at a time.", track_id: "1440857781" },
-          { title: "Protected your focus", sub: "128 habit check-ins built real consistency.", track_id: "1571175892" },
-        ],
-        track_id: "1571175892",
-      },
-      {
-        type: "mosaic_zoom",
-        mood_tone: "happy",
-        kicker: "Brighter Days",
-        headline: "Moments that belonged only to you.",
-        body: "Late-night coding wins, highway drives, and music that kept you moving forward.",
-        track_id: "1571175892",
-      },
+      { type: "hook", mood_tone: "neutral", kicker: "Put on your headphones", headline: "Buckle up,\nJustin.", body: "Fifty-four entries. Nineteen years old. Here is the year that changed how you see yourself.", track_id: "1440818666" },
+      { type: "year_overview", mood_tone: "shift", kicker: "2026 Overview", headline: "11,420 words lived.", body: "You went from late-night heartbreak and feeling lost at 19 to finding real ground in a brand-new city.", track_id: "1146195725" },
+      { type: "chapter_morph", mood_tone: "fond_before", kicker: "January · Before It Broke", headline: "Late-night drives that felt endless.", body: "Back in January, parked under streetlights with the heater on, you genuinely thought those nights were forever.", date_label: "2026-01-11", entry_id: "j_fond_1", track_id: "635016640" },
+      { type: "chapter_story", mood_tone: "fond_before", kicker: "February · Good Memories", headline: "Sharing fries at 1:30 AM.", body: "You wrote down how easy it felt to laugh over cold coffee at the corner diner after terrible days.", entry_id: "j_fond_2", track_id: "1739659142" },
+      { type: "chapter_story", mood_tone: "fond_before", kicker: "Early March · The High Before", headline: "Planning a summer that never happened.", body: "Half your notes in early March were playlists and places you two swore you'd drive to once finals ended.", track_id: "1217977755" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "April · The Crack", headline: "When the texts got shorter.", body: "For two weeks you kept rereading old threads, trying to pinpoint the exact night the tone shifted.", track_id: "1806531961" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "April 19 · The Breakup", headline: "Saying goodbye in the rain.", body: "You walked back alone in the rain and wrote 900 words just so the silence in your room wouldn't swallow you.", entry_id: "j_heavy_1", track_id: "1776748883" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "May · Turning 19", headline: "A birthday that felt way too quiet.", body: "Turning nineteen weeks after a breakup meant blowing out candles while quietly grieving someone who wasn't there.", track_id: "1256607810" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "June · The Comparison Trap", headline: "Watching everyone else look figured out.", body: "Half your feed was internships and summer trips while you felt stuck in your childhood bedroom refreshing job boards.", track_id: "997914096" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "July · Running on Empty", headline: "Three nights staring at the ceiling.", body: "You admitted in your July 14 entry that you weren't fine—and stopping the act was the first honest step.", track_id: "1494022968" },
+      { type: "chapter_story", mood_tone: "shift", kicker: "August · Packing Up", headline: "Leaving your hometown behind.", body: "Two suitcases, a half-taped box of books, and a terrified 19-year-old stepping onto a bus to a new city.", track_id: "1122782281" },
+      { type: "chapter_story", mood_tone: "shift", kicker: "September · New Campus", headline: "Walking paths where nobody knew your past.", body: "Nobody in this new city knew who broke your heart in April. For the first time, you got to introduce yourself fresh.", entry_id: "j_turn_1", track_id: "251499791" },
+      { type: "chapter_story", mood_tone: "shift", kicker: "September 18 · First 6AM Run", headline: "Trading 2AM spirals for early mornings.", body: "You laced up running shoes at dawn just to prove to yourself you could keep one small promise.", track_id: "1657869393" },
+      { type: "chapter_story", mood_tone: "growth", kicker: "October · Building Again", headline: "Falling back in love with your craft.", body: "At a cluttered desk with cheap coffee, you spent four straight nights shipping a side project you'd abandoned in May.", entry_id: "j_grow_1", track_id: "1658650499" },
+      { type: "chapter_story", mood_tone: "growth", kicker: "October · Boundary Check", headline: "You didn't text back at midnight.", body: "When an old number popped up after six months, you stared at the screen, closed the phone, and went to sleep.", track_id: "1438243871" },
+      { type: "chapter_story", mood_tone: "growth", kicker: "October · Finding Your People", headline: "New friends who actually show up.", body: "Three guys from your floor turned a random Tuesday study session into a weekly ritual that kept you grounded.", track_id: "1640463908" },
+      { type: "chapter_story", mood_tone: "growth", kicker: "November · Real Confidence", headline: "Speaking up without shrinking.", body: "You pitched your idea in front of forty people—voice shaking at first, steady by the end.", track_id: "1674217008" },
+      { type: "top_list", mood_tone: "growth", kicker: "Your 2026 Rotation", headline: "Top 5 tracks that carried you", items: [], track_id: "1146195725" },
+      { type: "chapter_story", mood_tone: "happy", kicker: "November · Pure Joy", headline: "Screaming lyrics under stage lights.", body: "Zero thoughts about spring—just lungs out in a packed crowd with friends who didn't exist in your life six months ago.", entry_id: "j_happy_2", track_id: "1022164261" },
+      { type: "chapter_story", mood_tone: "happy", kicker: "November · Spontaneous Drive", headline: "Salt air and zero plans.", body: "Skipping the weekend routine to drive out to the coast until the sky went orange.", entry_id: "j_happy_1", track_id: "1445949267" },
+      { type: "chapter_story", mood_tone: "happy", kicker: "November 28 · Golden Hour", headline: "Watching the sun drop with real friends.", body: "You wrote: 'For the first time all year, I'm not wishing I was in another month.'", entry_id: "j_happy_3", track_id: "1440892167" },
+      { type: "mosaic_zoom", mood_tone: "happy", kicker: "The Brighter Half", headline: "Proof that life got light again.", body: "Every new city walk, concert night, and album cover that made the second half of 2026 yours.", entry_ids: ["j_happy_2", "j_happy_3", "j_happy_4"], track_id: "1440903307" },
+      { type: "chapter_story", mood_tone: "happy", kicker: "December · Line of the Year", headline: "“I stopped asking why it ended and started noticing who stayed.”", body: "Written in your December 1 journal—finally at peace with being 19 and unfinished.", track_id: "1146195725" },
+      { type: "toast_2027", mood_tone: "happy", kicker: "AurAchieve Wrapped 2026", headline: "Here's to 2027.", body: "Write On.", track_id: "1440903307" },
       {
         type: "closing_reflection",
         mood_tone: "happy",
-        kicker: "End of 2026",
-        headline: "Stronger than January.",
-        body: "You took real hits this year, adapted to a new life, and came out steady.",
-        quote: "I don't need a new year to start over; I just need to keep the promise I made tonight.",
-        quote_date: "2026-10-18",
-        traits: ["Self-Steady", "Streak Keeper", "Always Building"],
-        track_id: "1571175892",
+        kicker: "What 2026 Taught You",
+        headline: "Simply the best ahead.",
+        body: "Nineteen wasn't supposed to be clean—it was supposed to wake you up.",
+        traits: [
+          "Good memories before a loss were still real.",
+          "New cities don't erase pain, they give you room to outgrow it.",
+          "Consistency on boring mornings beats waiting to feel motivated.",
+          "The right friends make starting over feel like home.",
+        ],
+        track_id: TINA_TURNER_THE_BEST.trackId,
       },
     ],
   },
@@ -132,12 +127,13 @@ const SLIDE_PALETTES = [
 const state = {
   data: null,
   slidesList: [],
+  slideMediaMap: new Map(),
+  mosaicMediaMap: new Map(),
   signedParams: null,
   slideIndex: 0,
   direction: "up",
   muted: false,
   currentTrackId: null,
-  quizAnswered: false,
   settleTimer: null,
   touchStartY: 0,
   wheelLock: false,
@@ -156,83 +152,93 @@ function showToast(msg) {
   el._t = setTimeout(() => { el.hidden = true; }, 2800);
 }
 
-// Supports both dynamic slides[] (5-25) and legacy fixed-object format
+// Supports dynamic slides[] (5-25) and legacy docs, stripping vibe_quiz and ensuring toast_2027 + Tina Turner finale
 function normalizeSlidesPayload(raw) {
+  let list = [];
   if (Array.isArray(raw?.slides?.slides) && raw.slides.slides.length > 0) {
-    return raw.slides.slides;
-  }
-  const s = raw?.slides || {};
-  const stats = raw?.stats || {};
-  const out = [];
-  out.push({
-    type: "hook",
-    mood_tone: "neutral",
-    kicker: "2026 AurAchieve Wrapped",
-    headline: `Buckle up, ${stats.firstName || "friend"}.`,
-    body: s.intro_hook?.tagline || "From heavy nights to brighter days.",
-    track_id: s.intro_hook?.track_id || "",
-  });
-  out.push({
-    type: "year_overview",
-    mood_tone: "shift",
-    kicker: "The Full Year",
-    headline: `${(stats.totalWordsWritten || stats.totalJournalEntries || 0).toLocaleString()} words lived`,
-    body: s.turning_point?.shift_story || s.vibe_arc?.summary || "",
-    track_id: s.turning_point?.track_id || "",
-  });
-  if (s.heavy_chapters) {
-    out.push({
-      type: "chapter_morph",
-      mood_tone: "heavy",
-      kicker: "Heavy Nights",
-      headline: s.heavy_chapters.headline,
-      body: s.heavy_chapters.reflection,
-      date_label: s.heavy_chapters.date_label,
-      entry_id: s.heavy_chapters.entry_id,
-      track_id: s.heavy_chapters.track_id,
+    list = raw.slides.slides.filter((s) => s && s.type !== "vibe_quiz");
+  } else {
+    const s = raw?.slides || {};
+    const stats = raw?.stats || {};
+    list.push({
+      type: "hook",
+      mood_tone: "neutral",
+      kicker: "Put on your headphones",
+      headline: `Buckle up, ${stats.firstName || "friend"}.`,
+      body: s.intro_hook?.tagline || "From heavy nights to brighter days.",
+      track_id: s.intro_hook?.track_id || "",
     });
-  }
-  out.push({
-    type: "vibe_quiz",
-    mood_tone: "shift",
-    kicker: "The Shift",
-    headline: "Guess your #1 mood in 2026",
-    body: s.numbers_pulse?.vibe_quiz_insight || "",
-    track_id: s.numbers_pulse?.track_id || "",
-  });
-  if (s.core_obsessions?.themes?.length) {
-    out.push({
-      type: "top_list",
-      mood_tone: "growth",
-      kicker: "How You Grew",
-      headline: s.core_obsessions.headline || "What defined 2026",
-      items: s.core_obsessions.themes.map((t) => ({ title: t.title, sub: t.insight, track_id: t.track_id })),
-      track_id: s.core_obsessions.track_id || "",
+    list.push({
+      type: "year_overview",
+      mood_tone: "shift",
+      kicker: "The Full Year",
+      headline: `${(stats.totalWordsWritten || stats.totalJournalEntries || 0).toLocaleString()} words lived`,
+      body: s.turning_point?.shift_story || s.vibe_arc?.summary || "",
+      track_id: s.turning_point?.track_id || "",
     });
-  }
-  if (s.happy_moments) {
-    out.push({
-      type: "mosaic_zoom",
+    if (s.heavy_chapters) {
+      list.push({
+        type: "chapter_morph",
+        mood_tone: "heavy",
+        kicker: "Heavy Nights",
+        headline: s.heavy_chapters.headline,
+        body: s.heavy_chapters.reflection,
+        date_label: s.heavy_chapters.date_label,
+        entry_id: s.heavy_chapters.entry_id,
+        track_id: s.heavy_chapters.track_id,
+      });
+    }
+    if (s.core_obsessions?.themes?.length) {
+      list.push({
+        type: "top_list",
+        mood_tone: "growth",
+        kicker: "How You Grew",
+        headline: s.core_obsessions.headline || "What defined 2026",
+        items: s.core_obsessions.themes.map((t) => ({ title: t.title, sub: t.insight, track_id: t.track_id })),
+        track_id: s.core_obsessions.track_id || "",
+      });
+    }
+    if (s.happy_moments) {
+      list.push({
+        type: "mosaic_zoom",
+        mood_tone: "happy",
+        kicker: "Brighter Days",
+        headline: s.happy_moments.headline,
+        body: s.happy_moments.joy_story,
+        entry_ids: s.happy_moments.entry_ids,
+        track_id: s.happy_moments.track_id,
+      });
+    }
+    list.push({
+      type: "closing_reflection",
       mood_tone: "happy",
-      kicker: "Brighter Days",
-      headline: s.happy_moments.headline,
-      body: s.happy_moments.joy_story,
-      entry_ids: s.happy_moments.entry_ids,
-      track_id: s.happy_moments.track_id,
+      kicker: "What 2026 Taught You",
+      headline: s.golden_quote?.headline || "Take these lessons forward.",
+      body: s.aura_archetype?.description || "",
+      quote: s.golden_quote?.quote || "",
+      traits: s.aura_archetype?.traits || [],
+      track_id: TINA_TURNER_THE_BEST.trackId,
     });
   }
-  out.push({
-    type: "closing_reflection",
-    mood_tone: "happy",
-    kicker: "End of 2026",
-    headline: s.golden_quote?.headline || "Looking ahead",
-    body: s.aura_archetype?.description || "",
-    quote: s.golden_quote?.quote || "",
-    quote_date: s.golden_quote?.date || "",
-    traits: s.aura_archetype?.traits || [],
-    track_id: s.aura_archetype?.track_id || "",
-  });
-  return out;
+
+  // Ensure toast_2027 is always the second-to-last slide & closing_reflection is final with Tina Turner
+  const hasToast = list.some((s) => s.type === "toast_2027");
+  const closingIdx = list.findIndex((s) => s.type === "closing_reflection");
+  if (!hasToast) {
+    const toast = {
+      type: "toast_2027",
+      mood_tone: "happy",
+      kicker: "AurAchieve Wrapped 2026",
+      headline: "Here's to 2027.",
+      body: "Write On.",
+      track_id: list[Math.max(0, list.length - 2)]?.track_id || "",
+    };
+    if (closingIdx >= 0) list.splice(closingIdx, 0, toast);
+    else list.push(toast);
+  }
+  const finalSlide = list[list.length - 1];
+  if (finalSlide) finalSlide.track_id = TINA_TURNER_THE_BEST.trackId;
+  return list.slice(0, 25);
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
@@ -284,10 +290,12 @@ window.addEventListener("DOMContentLoaded", async () => {
   wireControls();
 });
 
-function buildMediaUrl(fileId) {
-  if (!state.signedParams || !fileId) return "";
+function resolveMediaSrc(item) {
+  if (!item) return "";
+  if (item.url && item.url.startsWith("https://")) return item.url;
+  if (!state.signedParams || !item.fileId) return "";
   const { u, t } = state.signedParams;
-  return `/api/media?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}&f=${encodeURIComponent(fileId)}`;
+  return `/api/media?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}&f=${encodeURIComponent(item.fileId)}`;
 }
 
 async function fetchWithTimeout(url, timeoutMs = 6500) {
@@ -304,6 +312,7 @@ async function preloadAndEnter(wrapped) {
   state.data = wrapped;
   state.slidesList = normalizeSlidesPayload(wrapped);
   assignUniqueSlideTracks(state.slidesList);
+  assignCappedSlideMedia(state.slidesList, wrapped.stats?.mediaFiles || []);
 
   const preloadView = document.getElementById("preload-view");
   const fillEl = document.getElementById("preload-bar-fill");
@@ -318,6 +327,7 @@ async function preloadAndEnter(wrapped) {
     () => document.fonts.ready.catch(() => {}),
   ];
 
+  // Preload every unique song audio preview (including Tina Turner "The Best") & artwork
   const seenAudio = new Set();
   for (const s of songs) {
     if (s.previewUrl && !seenAudio.has(s.trackId)) {
@@ -341,9 +351,12 @@ async function preloadAndEnter(wrapped) {
     }
   }
 
+  // Preload photos & videos used in the Wrapped
+  const seenMedia = new Set();
   for (const m of mediaFiles.slice(0, 14)) {
-    const mUrl = buildMediaUrl(m.fileId);
-    if (!mUrl) continue;
+    const mUrl = resolveMediaSrc(m);
+    if (!mUrl || seenMedia.has(m.fileId)) continue;
+    seenMedia.add(m.fileId);
     if (m.kind === "image") {
       tasks.push(() => new Promise((resolve) => {
         const img = new Image();
@@ -457,26 +470,31 @@ function goSlide(target) {
   if (target < 0 || target >= state.slidesList.length || target === state.slideIndex) return;
   state.direction = target > state.slideIndex ? "up" : "down";
   state.slideIndex = target;
-  state.quizAnswered = false;
   renderSlide();
 }
 
 function getSongsList() {
   const top = state.data?.stats?.topSongs || [];
   const all = state.data?.stats?.allSavedSongs || [];
+  const closing = state.data?.stats?.closingSong || TINA_TURNER_THE_BEST;
   const merged = [...top];
-  for (const s of all) {
-    if (!merged.some((x) => x.trackId === s.trackId)) merged.push(s);
+  for (const s of [...all, closing]) {
+    if (s && !merged.some((x) => x.trackId === s.trackId)) merged.push(s);
   }
   return merged;
 }
 
 function assignUniqueSlideTracks(slidesList) {
-  const pool = getSongsList().filter((s) => s.previewUrl).map((s) => s.trackId);
+  const pool = getSongsList().filter((s) => s.previewUrl && s.trackId !== TINA_TURNER_THE_BEST.trackId).map((s) => s.trackId);
   if (pool.length <= 1) return;
   const used = new Set();
   let prev = "";
-  for (const slide of slidesList) {
+  for (let i = 0; i < slidesList.length; i += 1) {
+    const slide = slidesList[i];
+    if (i === slidesList.length - 1 || slide.type === "closing_reflection") {
+      slide.track_id = TINA_TURNER_THE_BEST.trackId;
+      continue;
+    }
     if (slide.track_id && pool.includes(slide.track_id) && slide.track_id !== prev && (!used.has(slide.track_id) || used.size >= pool.length)) {
       used.add(slide.track_id);
       prev = slide.track_id;
@@ -487,6 +505,53 @@ function assignUniqueSlideTracks(slidesList) {
       prev = next;
     }
   }
+}
+
+function assignCappedSlideMedia(slidesList, mediaFiles) {
+  state.slideMediaMap.clear();
+  state.mosaicMediaMap.clear();
+  if (!Array.isArray(mediaFiles) || mediaFiles.length === 0) return;
+
+  const MAX_USES = 2;
+  const useCount = new Map();
+  const canUse = (fileId) => (useCount.get(fileId) || 0) < MAX_USES;
+  const markUsed = (fileId) => useCount.set(fileId, (useCount.get(fileId) || 0) + 1);
+
+  slidesList.forEach((slide, idx) => {
+    if (slide.type === "mosaic_zoom" || !slide.entry_id) return;
+    const match = mediaFiles.find((m) => m.entryId === slide.entry_id && canUse(m.fileId));
+    if (match) {
+      state.slideMediaMap.set(idx, match);
+      markUsed(match.fileId);
+    }
+  });
+
+  slidesList.forEach((slide, idx) => {
+    if (slide.type !== "mosaic_zoom") return;
+    const picked = [];
+    const seenIds = new Set();
+    const preferredIds = Array.isArray(slide.entry_ids) ? slide.entry_ids : [];
+
+    for (const eid of preferredIds) {
+      for (const m of mediaFiles.filter((x) => x.entryId === eid)) {
+        if (!seenIds.has(m.fileId) && canUse(m.fileId)) {
+          seenIds.add(m.fileId);
+          picked.push(m);
+          markUsed(m.fileId);
+        }
+      }
+    }
+    for (const m of mediaFiles) {
+      if (picked.length >= 12) break;
+      if (m.role === "heavy") continue;
+      if (!seenIds.has(m.fileId) && canUse(m.fileId)) {
+        seenIds.add(m.fileId);
+        picked.push(m);
+        markUsed(m.fileId);
+      }
+    }
+    state.mosaicMediaMap.set(idx, picked);
+  });
 }
 
 function playSongById(trackId) {
@@ -510,23 +575,27 @@ function playSongById(trackId) {
       state.currentTrackId = song.trackId;
       audioEl.src = src;
       audioEl.muted = state.muted;
-      audioEl.play().catch(() => {});
+      const startSec = Number(song.peakStartSec) || 0;
+      const startPlay = () => {
+        if (startSec > 0) {
+          try { audioEl.currentTime = startSec; } catch {}
+        }
+        audioEl.play().catch(() => {});
+      };
+      if (startSec > 0 && audioEl.readyState < 1) {
+        audioEl.addEventListener("loadedmetadata", startPlay, { once: true });
+      } else {
+        startPlay();
+      }
     }
   } else {
     eq.classList.remove("playing");
   }
 }
 
-function getMediaForEntry(entryId, fallbackRole) {
-  const media = state.data?.stats?.mediaFiles || [];
-  const exact = entryId ? media.filter((m) => m.entryId === entryId) : [];
-  if (exact.length) return exact;
-  return fallbackRole ? media.filter((m) => m.role === fallbackRole) : [];
-}
-
 function renderMediaTag(item, cls = "") {
   if (!item) return "";
-  const url = state.mediaBlobUrls.get(item.fileId) || buildMediaUrl(item.fileId);
+  const url = state.mediaBlobUrls.get(item.fileId) || resolveMediaSrc(item);
   if (!url) return "";
   if (item.kind === "video") {
     return `<video class="${cls}" src="${esc(url)}" autoplay muted loop playsinline webkit-playsinline></video>`;
@@ -581,17 +650,17 @@ function renderSlide() {
         <div class="acoustic-ripple"></div>
         <div class="acoustic-ripple r2"></div>
         <div class="acoustic-ripple r3"></div>
-        <p class="kicker">${esc(slide.kicker || "2026 AurAchieve Wrapped")}</p>
+        <div class="headphones-cue">🎧 Put on your headphones</div>
         <h1 class="hero-display">${esc(headline).replace(/\n/g, "<br />")}</h1>
         <p class="punchline">${esc(slide.body || "")}</p>
       </div>`;
-    runEntranceProgress(1200);
+    runEntranceProgress(1300);
   } else if (slide.type === "year_overview") {
     const targetNum = stats.totalWordsWritten || stats.totalJournalEntries || 0;
     const unitLabel = stats.totalWordsWritten ? "words written across 2026" : "entries written in 2026";
     stage.innerHTML = `
       <div class="turning-wrap">
-        <p class="kicker">${esc(slide.kicker || "The Full Arc")}</p>
+        <p class="kicker">${esc(slide.kicker || "2026 Overview")}</p>
         <h2 class="hero-display" style="font-size:clamp(28px,7.5vw,38px)">${esc(slide.headline || "Your 2026 Overview")}</h2>
         <div class="tally-reaction" id="tally-reaction">Nice</div>
         <div class="tally-num" id="tally-num" style="color:#89a8ff">0</div>
@@ -600,7 +669,7 @@ function renderSlide() {
     animateTallyCounter(targetNum);
     runEntranceProgress(1500);
   } else if (slide.type === "chapter_morph") {
-    const media = getMediaForEntry(slide.entry_id, slide.mood_tone === "heavy" ? "heavy" : "first")[0];
+    const media = state.slideMediaMap.get(idx) || null;
     const matchSong = songs.find((s) => s.trackId === trackId) || songs[0];
     const targetDate = slide.date_label || stats.firstEntry?.date || "2026-01-01";
     stage.innerHTML = `
@@ -623,7 +692,7 @@ function renderSlide() {
     setTimeout(() => document.getElementById("morph-row")?.classList.add("morphed"), 350);
     runEntranceProgress(1450);
   } else if (slide.type === "chapter_story") {
-    const media = getMediaForEntry(slide.entry_id, slide.mood_tone === "heavy" ? "heavy" : null)[0];
+    const media = state.slideMediaMap.get(idx) || null;
     stage.innerHTML = `
       <div class="turning-wrap">
         <p class="kicker">${esc(slide.kicker || "2026 Chapter")}</p>
@@ -632,61 +701,20 @@ function renderSlide() {
         <p class="punchline">${esc(slide.body || "")}</p>
       </div>`;
     runEntranceProgress(1250);
-  } else if (slide.type === "vibe_quiz") {
-    const actualMood = stats.dominantMood?.mood || stats.mostActiveTimeOfDay?.label || "Late Night";
-    const questionText = slide.headline || (stats.dominantMood?.mood ? "Guess your #1 mood in 2026" : "Guess your peak writing hour");
-    const pool = stats.dominantMood?.mood
-      ? ["Focused", "Reflective", "Restless", "Grateful", "Locked In"]
-      : ["Early Morning", "Afternoon", "Late Night", "Evening"];
-    const distractors = pool.filter((x) => x.toLowerCase() !== actualMood.toLowerCase()).slice(0, 2);
-    const options = [actualMood, ...distractors].sort((a, b) => a.localeCompare(b));
-
-    stage.innerHTML = `
-      <div>
-        <p class="kicker">${esc(slide.kicker || "The Shift")}</p>
-        <h2 class="hero-display" style="font-size:clamp(30px,8vw,42px)">${esc(questionText)}</h2>
-        <div class="quiz-options" id="quiz-options">
-          ${options.map((opt) => `
-            <button type="button" class="quiz-pill" data-opt="${esc(opt)}">
-              <span>${esc(opt)}</span>
-              <span class="quiz-badge"></span>
-            </button>`).join("")}
-        </div>
-        <div id="quiz-reveal" class="quiz-reveal" hidden></div>
-      </div>`;
-
-    document.querySelectorAll(".quiz-pill").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (state.quizAnswered) return;
-        state.quizAnswered = true;
-        const chosen = btn.getAttribute("data-opt");
-        const isCorrect = chosen === actualMood;
-        document.querySelectorAll(".quiz-pill").forEach((b) => {
-          const val = b.getAttribute("data-opt");
-          if (val === actualMood) {
-            b.classList.add("correct");
-            b.querySelector(".quiz-badge").textContent = isCorrect ? "You got it" : "Actual #1";
-          } else if (val === chosen) {
-            b.classList.add("wrong");
-            b.querySelector(".quiz-badge").textContent = "Not quite";
-          }
-        });
-        const reveal = document.getElementById("quiz-reveal");
-        reveal.hidden = false;
-        reveal.innerHTML = `<p class="punchline">${esc(slide.body || "")}</p>`;
-      });
-    });
-    runEntranceProgress(1100);
   } else if (slide.type === "top_list") {
     const useSongs = (!slide.items || slide.items.length === 0) && songs.length >= 2;
     const rows = useSongs
-      ? songs.slice(0, 5).map((s) => ({ title: s.trackName, sub: `${s.artistName} · saved ${s.count}×`, trackId: s.trackId }))
+      ? songs.filter((s) => s.trackId !== TINA_TURNER_THE_BEST.trackId).slice(0, 5).map((s) => ({
+          title: s.trackName,
+          sub: `${s.artistName} · saved ${s.count}×`,
+          trackId: s.trackId,
+        }))
       : (slide.items || []).slice(0, 5).map((it) => ({ title: it.title, sub: it.sub, trackId: it.track_id || trackId }));
 
     stage.innerHTML = `
       <div>
-        <p class="kicker">${esc(slide.kicker || "How You Grew")}</p>
-        <h2 class="hero-display" style="font-size:clamp(28px,7.5vw,38px)">${esc(slide.headline || "What defined 2026")}</h2>
+        <p class="kicker">${esc(slide.kicker || "2026 Soundtrack")}</p>
+        <h2 class="hero-display" style="font-size:clamp(28px,7.5vw,38px)">${esc(slide.headline || "What carried you")}</h2>
         <div class="hairline-list">
           ${rows.map((r, i) => `
             <button type="button" class="hairline-row ${i === 0 ? "active" : ""}" data-row="${i}" data-track="${esc(r.trackId)}">
@@ -718,28 +746,23 @@ function renderSlide() {
     });
     runEntranceProgress(1250);
   } else if (slide.type === "mosaic_zoom") {
-    const happyMediaList = [];
-    for (const eid of slide.entry_ids || []) {
-      happyMediaList.push(...getMediaForEntry(eid, null));
-    }
-    if (happyMediaList.length === 0) {
-      happyMediaList.push(...getMediaForEntry(null, "happy_moments"), ...getMediaForEntry(null, "general"));
-    }
-
-    const artworks = songs.map((s) => ({ kind: "art", url: s.artworkUrl })).filter((x) => x.url);
+    const happyMediaList = state.mosaicMediaMap.get(idx) || [];
+    const artworks = songs
+      .filter((s) => s.trackId !== TINA_TURNER_THE_BEST.trackId && s.artworkUrl)
+      .map((s) => ({ kind: "art", url: s.artworkUrl }));
     const tileSources = [...happyMediaList.map((m) => ({ kind: m.kind, item: m })), ...artworks];
+    const hasVisualMosaic = tileSources.length >= 2;
 
-    const tiles = Array.from({ length: 24 }, (_, i) => {
-      const src = tileSources.length ? tileSources[i % tileSources.length] : null;
-      const delay = ((i % 6) + Math.floor(i / 6)) * 55;
-      let inner = "";
-      if (src?.kind === "art") inner = `<img src="${esc(src.url)}" alt="" />`;
-      else if (src?.item) inner = renderMediaTag(src.item);
-      return `<div class="mosaic-tile" style="animation-delay:${delay}ms">${inner}</div>`;
-    }).join("");
+    const tiles = hasVisualMosaic
+      ? tileSources.slice(0, 24).map((src, i) => {
+          const delay = ((i % 6) + Math.floor(i / 6)) * 55;
+          const inner = src.kind === "art" ? `<img src="${esc(src.url)}" alt="" />` : renderMediaTag(src.item);
+          return `<div class="mosaic-tile" style="animation-delay:${delay}ms">${inner}</div>`;
+        }).join("")
+      : "";
 
     const heroMedia = happyMediaList[0];
-    const heroArt = songs[0]?.artworkUrl;
+    const heroArt = artworks[0]?.url;
     const heroMarkup = heroMedia
       ? renderMediaTag(heroMedia)
       : (heroArt ? `<img src="${esc(heroArt)}" alt="Top soundtrack cover" />` : "");
@@ -747,34 +770,47 @@ function renderSlide() {
     stage.innerHTML = `
       <div>
         <p class="kicker">${esc(slide.kicker || "Brighter Days")}</p>
-        <div class="mosaic-stage" id="mosaic-stage">
-          <div class="mosaic-grid">${tiles}</div>
-          ${heroMarkup ? `<div class="mosaic-hero-frame">${heroMarkup}</div>` : ""}
-        </div>
+        ${hasVisualMosaic ? `
+          <div class="mosaic-stage" id="mosaic-stage">
+            <div class="mosaic-grid">${tiles}</div>
+            ${heroMarkup ? `<div class="mosaic-hero-frame">${heroMarkup}</div>` : ""}
+          </div>` : (heroMarkup ? `<div class="turning-media-frame" style="margin-bottom:14px">${heroMarkup}</div>` : "")}
         <h2 class="hero-display" style="font-size:clamp(26px,7vw,36px);margin-top:12px">${esc(slide.headline || "Moments that felt light")}</h2>
         <p class="punchline">${esc(slide.body || "")}</p>
       </div>`;
 
-    setTimeout(() => document.getElementById("mosaic-stage")?.classList.add("zoomed"), 900);
+    if (hasVisualMosaic) {
+      setTimeout(() => document.getElementById("mosaic-stage")?.classList.add("zoomed"), 900);
+    }
     runEntranceProgress(1600);
+  } else if (slide.type === "toast_2027") {
+    // Second-to-last slide: Here's to 2027 -> Write On. -> AurAchieve Wrapped 2026 (fade in & out sequence)
+    stage.innerHTML = `
+      <div class="toast-2027-stage">
+        <div class="toast-phrase p1">${esc(slide.headline || "Here's to 2027.")}</div>
+        <div class="toast-phrase p2">${esc(slide.body || "Write On.")}</div>
+        <div class="toast-phrase p3">${esc(slide.kicker || "AurAchieve Wrapped 2026")}</div>
+      </div>`;
+    runEntranceProgress(4800);
   } else {
-    // closing_reflection (no cheesy persona title!)
-    const traits = (slide.traits || []).slice(0, 3).join("  ·  ");
+    // Final slide: What 2026 Taught You + Tina Turner "The Best" peak moment
+    const lessons = Array.isArray(slide.traits) ? slide.traits.slice(0, 4) : [];
     stage.innerHTML = `
       <div class="archetype-wrap">
-        <div class="aura-emblem"></div>
-        <p class="kicker">${esc(slide.kicker || "End of 2026")}</p>
-        <h1 class="hero-display" style="font-size:clamp(30px,8vw,44px)">${esc(slide.headline || "Stronger than January.")}</h1>
+        <p class="kicker">${esc(slide.kicker || "What 2026 Taught You")}</p>
+        <h1 class="hero-display" style="font-size:clamp(28px,7.8vw,40px)">${esc(slide.headline || "Simply the best ahead.")}</h1>
         <p class="punchline">${esc(slide.body || "")}</p>
-        ${slide.quote ? `<p class="punchline" style="color:#9a9a9a;font-size:13px;font-style:italic">“${esc(slide.quote)}”</p>` : ""}
-        ${traits ? `<div class="traits-line">${esc(traits)}</div>` : ""}
+        ${lessons.length ? `
+          <div class="lessons-list">
+            ${lessons.map((l, i) => `<div class="lesson-item"><span class="lesson-num">0${i + 1}</span><span>${esc(l)}</span></div>`).join("")}
+          </div>` : ""}
         <button id="pin-aura-btn" type="button" class="pin-btn">Pin to My Aura Page</button>
       </div>`;
     document.getElementById("pin-aura-btn")?.addEventListener("click", pinToAuraPage);
-    runEntranceProgress(1350);
+    runEntranceProgress(1400);
   }
 
-  playSongById(trackId);
+  playSongById(idx === total - 1 ? TINA_TURNER_THE_BEST.trackId : trackId);
 }
 
 function animateOdometer(targetDate, labelText) {
@@ -845,18 +881,16 @@ async function pinToAuraPage() {
 }
 
 async function shareCurrentStory() {
-  // Ensure Syne & Space Grotesk Google Fonts are loaded before rendering Canvas
   await document.fonts.ready;
   await Promise.all([
-    document.fonts.load('800 84px "Syne"').catch(() => {}),
+    document.fonts.load('800 80px "Syne"').catch(() => {}),
     document.fonts.load('700 28px "Space Grotesk"').catch(() => {}),
-    document.fonts.load('500 42px "Space Grotesk"').catch(() => {}),
+    document.fonts.load('500 40px "Space Grotesk"').catch(() => {}),
   ]);
 
   const idx = state.slideIndex;
   const slide = state.slidesList[idx] || {};
   const palette = SLIDE_PALETTES[idx % SLIDE_PALETTES.length];
-  const stats = state.data.stats;
   const songs = getSongsList();
   const song = songs.find((s) => s.trackId === slide.track_id) || songs[0];
 
@@ -865,7 +899,6 @@ async function shareCurrentStory() {
   canvas.height = 1920;
   const ctx = canvas.getContext("2d");
 
-  // Matte charcoal base + slide's exact top/bottom thermal aura palette
   ctx.fillStyle = "#141414";
   ctx.fillRect(0, 0, 1080, 1920);
 
@@ -883,37 +916,40 @@ async function shareCurrentStory() {
   ctx.fillStyle = gBot;
   ctx.fillRect(0, 1180, 1080, 740);
 
+  let curY = 250;
   ctx.fillStyle = "#9a9a9a";
   ctx.font = '700 28px "Space Grotesk", sans-serif';
-  ctx.fillText(String(slide.kicker || "AURACHIEVE WRAPPED · 2026").toUpperCase(), 96, 260);
+  wrapText(ctx, String(slide.kicker || "AURACHIEVE WRAPPED · 2026").toUpperCase(), 96, curY, 888, 38);
 
+  curY += 110;
   ctx.fillStyle = palette.accent;
-  ctx.font = '800 84px "Syne", sans-serif';
-  const headlineEndY = wrapText(ctx, slide.headline || "2026", 96, 390, 888, 94);
+  ctx.font = '800 80px "Syne", sans-serif';
+  curY = wrapText(ctx, slide.headline || "2026", 96, curY, 888, 90);
 
-  ctx.fillStyle = "#f3f3f3";
-  ctx.font = '500 42px "Space Grotesk", sans-serif';
-  const bodyEndY = wrapText(ctx, slide.body || "", 96, headlineEndY + 70, 888, 60);
-
-  if (slide.quote) {
-    ctx.fillStyle = "#b5b5b5";
-    ctx.font = '500 34px "Space Grotesk", sans-serif';
-    wrapText(ctx, `“${slide.quote}”`, 96, bodyEndY + 70, 888, 48);
+  if (slide.body) {
+    curY += 70;
+    ctx.fillStyle = "#f3f3f3";
+    ctx.font = '500 40px "Space Grotesk", sans-serif';
+    curY = wrapText(ctx, slide.body, 96, curY, 888, 56, 1460);
   }
 
-  if (Array.isArray(slide.traits) && slide.traits.length) {
+  if (Array.isArray(slide.traits) && slide.traits.length && curY < 1440) {
+    curY += 64;
     ctx.fillStyle = palette.accent;
-    ctx.font = '700 32px "Space Grotesk", sans-serif';
-    ctx.fillText(slide.traits.slice(0, 3).join("  ·  "), 96, 1420);
+    ctx.font = '600 30px "Space Grotesk", sans-serif';
+    for (const item of slide.traits.slice(0, 4)) {
+      if (curY > 1540) break;
+      curY = wrapText(ctx, `• ${item}`, 96, curY, 888, 42, 1550) + 52;
+    }
   }
 
   ctx.fillStyle = "#ffffff";
   ctx.font = '700 32px "Space Grotesk", sans-serif';
-  ctx.fillText(`AurAchieve Wrapped 2026 · ${stats.totalJournalEntries} Chapters`, 96, 1640);
+  wrapText(ctx, `AurAchieve Wrapped 2026 · ${state.slidesList.length} Chapters`, 96, 1660, 888, 40);
   if (song) {
     ctx.fillStyle = "#9a9a9a";
     ctx.font = '500 28px "Space Grotesk", sans-serif';
-    ctx.fillText(`♪ ${song.trackName} — ${song.artistName}`, 96, 1700);
+    wrapText(ctx, `♪ ${song.trackName} — ${song.artistName}`, 96, 1718, 888, 36);
   }
 
   canvas.toBlob(async (blob) => {
@@ -931,17 +967,18 @@ async function shareCurrentStory() {
     a.download = `aurachieve-2026-slide-${idx + 1}.png`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast("Saved story card with fonts!");
+    showToast("Saved story card!");
   });
 }
 
-function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxY = 1860) {
   const words = String(text).split(/\s+/).filter(Boolean);
   let line = "";
   let curY = y;
   for (const w of words) {
     const test = line ? `${line} ${w}` : w;
     if (ctx.measureText(test).width > maxWidth && line) {
+      if (curY > maxY) return curY;
       ctx.fillText(line, x, curY);
       line = w;
       curY += lineHeight;
@@ -949,6 +986,6 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
       line = test;
     }
   }
-  if (line) ctx.fillText(line, x, curY);
+  if (line && curY <= maxY) ctx.fillText(line, x, curY);
   return curY;
 }

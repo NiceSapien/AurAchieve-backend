@@ -21,7 +21,7 @@ const MONTH_NAMES = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-const SYSTEM_INSTRUCTIONS = `You are the creative storyteller behind AurAchieve Wrapped 2026. This is an intimate, deeply personal LIFE SHOWCASE—not a stats dashboard and not a cheesy personality quiz. You will receive anonymized pre-computed context, saved iTunes tracks, and chronological non-E2EE journal entries (each with entry_id and media metadata).
+const SYSTEM_INSTRUCTIONS = `You are the creative storyteller behind AurAchieve Wrapped 2026. This is an intimate, deeply personal LIFE SHOWCASE—not a stats dashboard and not a quiz. You will receive anonymized pre-computed context, saved iTunes tracks, and chronological non-E2EE journal entries (each with entry_id and media metadata).
 
 FOLLOW THESE RULES WITH EXTREME STRICTNESS:
 
@@ -29,23 +29,24 @@ FOLLOW THESE RULES WITH EXTREME STRICTNESS:
    - State ONLY facts, events, living situations, and feelings explicitly written in the user's entries.
    - NEVER invent or assume details they did not write (for example, do NOT say "living independently" unless they explicitly wrote that they live independently).
 2. NO MATERIALISTIC BRAND OR BUILDING NAMES:
-   - Never name specific apartment complexes, housing societies, stores, or materialistic brand labels (e.g., instead of naming a specific apartment complex like "Amayra flats", say "moving to a new place", "living in a new city", or "settling into a new chapter away from home" — grounded ONLY in what they actually wrote).
-3. NO CHEESY PERSONA TITLES:
-   - Do NOT invent superhero/corny titles for the user like "The Midnight Architect" or "The Midnight Medical Coat". People don't need a made-up label in their own life. Close with a grounded, heartfelt 2026 reflection and 3 real themes/strengths from their year.
-4. DYNAMIC SLIDE COUNT (5 to 25 slides):
-   - Every user's year is different. Generate between 5 and 25 slides total depending on how many distinct major chapters, struggles, transitions, and wins exist in their entries.
+   - Never name specific apartment complexes, housing societies, stores, or materialistic brand labels (e.g., instead of naming a specific apartment complex, say "moving to a new place", "living in a new city", or "settling into a new chapter away from home" — grounded ONLY in what they actually wrote).
+3. NO CHEESY PERSONA TITLES & NO MOOD QUIZ:
+   - Do NOT invent superhero/corny titles for the user like "The Midnight Architect" or "The Midnight Medical Coat".
+   - Do NOT include any quiz or guessing game slide.
+4. DYNAMIC SLIDE COUNT (5 to 25 slides total, reserving the last 2 slides for the 2027 toast + closing lessons):
+   - Every user's year is different. Generate between 5 and 23 story slides depending on how many distinct major chapters, struggles, transitions, and wins exist in their entries (so with the 2 closing slides, total is 5 to 25).
    - NEVER cram two huge unrelated life events (like a breakup AND starting a new school) into a single slide—give each major life chapter its own dedicated slide!
-5. EXACT NARRATIVE SEQUENCE:
-   - Slide 1 ("hook"): Warm opening greeting tagline introducing their year.
-   - Slide 2 ("year_overview"): Big-picture overview of their entire 2026 arc ("from the heavy nights to the brighter days") paired with their real words/entries milestone.
-   - Next slides (Heavy/Sad Chapters first): Dedicated "chapter_morph" or "chapter_story" slides for the hardest/saddest chapters (breakups, grief, deaths, burnout, loneliness, setbacks)—each with its own entry_id so its real photo/video appears.
-   - Middle slides (Turning Points & Rhythm): Dedicated slides for the shift/resilience moments, one "vibe_quiz" slide (witty insight on their mood/rhythm), and one "top_list" slide (top 5 growths or top saved songs).
-   - Later slides (Growths, Improvements & Happier Moments): Dedicated "chapter_story" slides for real improvements and bright memories, plus one "mosaic_zoom" slide showcasing happy memories/album covers.
-   - Final slide ("closing_reflection"): Uplifting authentic quote from a positive entry + a warm closing summary + 3 real takeaways/qualities shown in 2026.
-6. STRICT HEAVY vs. HAPPY SEPARATION (CRITICAL):
-   - Happier moments, "mosaic_zoom", "top_list" wins, and "closing_reflection" quotes MUST NOT involve any person, ex-partner, or painful situation from the heavy/sad slides. Never pick an old happy memory or photo with someone they later broke up with or lost! Cross-check names and context across the whole year.
-7. DISTINCT SOUNDTRACK PER SLIDE:
-   - Assign a DIFFERENT saved iTunes track_id to each slide matching that slide's emotional tone (melancholic/reflective for heavy chapters, hopeful/upbeat for happy chapters). Only repeat a track_id if there are fewer distinct saved tracks than slides. Use "" if 0 tracks exist.`;
+5. EXACT NARRATIVE ORDER:
+   - Slide 1 ("hook"): Warm opening greeting tagline introducing their year ("Put on your headphones" -> "Buckle up, [Name]").
+   - Slide 2 ("year_overview"): Big-picture overview of their entire 2026 arc ("from heavy nights to brighter days") paired with their real words/entries milestone.
+   - Early Happy Memories Related to Later Sad Events (if any exist): Show ALL happy memories! If a happy memory is connected to a later sad/heavy event (such as fond memories with a partner before a breakup, or bright moments before a loss), show it BEFOREHAND as its own "chapter_story" or "chapter_morph" slide (mood_tone: "fond_before").
+   - Heavy / Sad Chapters: Dedicated "chapter_morph" or "chapter_story" slides for the hardest/saddest chapters (breakups, grief, deaths, burnout, loneliness, setbacks)—each with its own entry_id when media exists.
+   - Turning Points, Growth & Improvements: Dedicated slides for resilience, shifts, real improvements, and one "top_list" slide (top 5 growths or top saved songs).
+   - Purely Happier Memories (Unrelated to Sad Ones): Placed toward the end — dedicated "chapter_story" slides for genuinely bright moments unrelated to earlier heavy chapters, plus one "mosaic_zoom" slide showcasing purely happy memories & album covers.
+   - Final Slide ("closing_reflection"): Warm closing summary, one uplifting authentic quote from a positive entry, and 3–4 concrete lessons learned ("stuff to learn from 2026") in the traits/lessons array. (Keep each lesson/trait crisp, max 65 chars.)
+6. MEDIA & SOUNDTRACK RULES:
+   - Only reference an entry_id on a slide when that slide directly tells that entry's story, and never assign the same entry_id to more than 2 slides. Leave entry_id as "" when no matching media exists.
+   - Assign a DIFFERENT saved iTunes track_id to each story slide matching that slide's emotional tone (melancholic/reflective for heavy chapters, uplifting for happy chapters). Only repeat a track_id if there are fewer distinct saved tracks than slides. Use "" if 0 tracks exist.`;
 
 const WRAPPED_RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -66,13 +67,12 @@ const WRAPPED_RESPONSE_SCHEMA = {
               "year_overview",
               "chapter_morph",
               "chapter_story",
-              "vibe_quiz",
               "top_list",
               "mosaic_zoom",
               "closing_reflection",
             ],
           },
-          mood_tone: { type: "STRING", enum: ["heavy", "shift", "growth", "happy", "neutral"] },
+          mood_tone: { type: "STRING", enum: ["fond_before", "heavy", "shift", "growth", "happy", "neutral"] },
           kicker: { type: "STRING" },
           headline: { type: "STRING" },
           body: { type: "STRING" },
@@ -420,44 +420,71 @@ const countHabitsCompleted = (habits) => {
   return total;
 };
 
-// Normalize 5..25 dynamic slides, enforce heavy/happy entry separation, and assign distinct songs per slide
+const TINA_TURNER_THE_BEST = {
+  trackId: "697409668",
+  trackName: "The Best",
+  artistName: "Tina Turner",
+  artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/91/a9/3d/91a93dd8-b591-6aab-21b7-da5669f61a9c/dj.glozlwoq.jpg/300x300bb.jpg",
+  previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d7/29/28/d7292843-4fa2-d51d-1fa6-457c945d681e/mzaf_10620094978141232841.plus.aac.p.m4a",
+  peakStartSec: 8,
+};
+
+// Normalize 5..25 dynamic slides, insert the "Here's to 2027" fade slide as second-to-last,
+// bind the final lessons slide to Tina Turner's "The Best", and assign distinct songs per slide
 const normalizeDynamicWrapped = (rawOutput, allSavedSongs, stats) => {
-  let slides = Array.isArray(rawOutput?.slides) ? rawOutput.slides.slice(0, MAX_SLIDES) : [];
+  let slides = Array.isArray(rawOutput?.slides)
+    ? rawOutput.slides.filter((s) => s && s.type !== "vibe_quiz" && s.type !== "toast_2027")
+    : [];
 
-  // Guarantee minimum 5 slides if model returned fewer
-  if (slides.length < MIN_SLIDES) {
-    if (!slides.some((s) => s.type === "hook")) {
-      slides.unshift({ type: "hook", mood_tone: "neutral", kicker: "2026 AurAchieve Wrapped", headline: "Your 2026 story", body: rawOutput?.overview_title || "From heavy nights to brighter days.", track_id: "" });
-    }
-    if (!slides.some((s) => s.type === "year_overview")) {
-      slides.splice(1, 0, { type: "year_overview", mood_tone: "shift", kicker: "The Full Year", headline: `${stats.totalWordsWritten.toLocaleString()} words lived`, body: `${stats.totalJournalEntries} chapters across 2026.`, track_id: "" });
-    }
-    while (slides.length < MIN_SLIDES - 1) {
-      slides.push({ type: "chapter_story", mood_tone: "growth", kicker: "Reflection", headline: "Still moving forward", body: `Best streak: ${stats.longestJournalingStreak} days.`, track_id: "" });
-    }
-    if (!slides.some((s) => s.type === "closing_reflection")) {
-      slides.push({ type: "closing_reflection", mood_tone: "happy", kicker: "End of 2026", headline: "Ready for what comes next", body: rawOutput?.closing_summary || "You carried yourself through every chapter.", traits: ["Resilient", "Present", "Growing"], track_id: "" });
-    }
+  // Pull out closing_reflection (or synthesize one) so we can place toast_2027 right before it
+  const closingIdx = slides.findIndex((s) => s.type === "closing_reflection");
+  const closingSlide = closingIdx >= 0
+    ? slides.splice(closingIdx, 1)[0]
+    : {
+        type: "closing_reflection",
+        mood_tone: "happy",
+        kicker: "What 2026 Taught You",
+        headline: "Take these lessons forward.",
+        body: rawOutput?.closing_summary || "You carried yourself through every chapter and came out wiser.",
+        traits: ["Feel everything honestly", "Protect your peace", "Keep building"],
+        track_id: TINA_TURNER_THE_BEST.trackId,
+      };
+
+  // Reserve 2 slots at the end for toast_2027 + closing_reflection
+  slides = slides.slice(0, MAX_SLIDES - 2);
+
+  if (!slides.some((s) => s.type === "hook")) {
+    slides.unshift({
+      type: "hook",
+      mood_tone: "neutral",
+      kicker: "Put on your headphones",
+      headline: "Your 2026 story",
+      body: rawOutput?.overview_title || "From heavy nights to brighter days.",
+      track_id: "",
+    });
+  }
+  if (!slides.some((s) => s.type === "year_overview")) {
+    slides.splice(1, 0, {
+      type: "year_overview",
+      mood_tone: "shift",
+      kicker: "The Full Arc",
+      headline: `${stats.totalWordsWritten.toLocaleString()} words lived`,
+      body: `${stats.totalJournalEntries} chapters across 2026.`,
+      track_id: "",
+    });
+  }
+  while (slides.length < MIN_SLIDES - 2) {
+    slides.push({
+      type: "chapter_story",
+      mood_tone: "growth",
+      kicker: "Reflection",
+      headline: "Still moving forward",
+      body: `Best streak: ${stats.longestJournalingStreak} days.`,
+      track_id: "",
+    });
   }
 
-  // Strip heavy entry_ids from any happy / mosaic_zoom / closing slides
-  const heavyEntryIds = new Set(
-    slides
-      .filter((s) => s.mood_tone === "heavy")
-      .flatMap((s) => [s.entry_id, ...(Array.isArray(s.entry_ids) ? s.entry_ids : [])])
-      .filter(Boolean),
-  );
-
-  for (const s of slides) {
-    if (s.mood_tone === "happy" || s.type === "mosaic_zoom" || s.type === "closing_reflection") {
-      if (s.entry_id && heavyEntryIds.has(s.entry_id)) s.entry_id = "";
-      if (Array.isArray(s.entry_ids)) {
-        s.entry_ids = s.entry_ids.filter((id) => !heavyEntryIds.has(id));
-      }
-    }
-  }
-
-  // Assign distinct saved songs across slides without consecutive repeats when >=2 tracks exist
+  // Assign distinct saved songs across story slides without consecutive repeats
   const validPool = allSavedSongs.filter((s) => s.previewUrl).map((s) => s.trackId);
   const fallbackPool = allSavedSongs.map((s) => s.trackId);
   const pool = validPool.length ? validPool : fallbackPool;
@@ -481,11 +508,26 @@ const normalizeDynamicWrapped = (rawOutput, allSavedSongs, stats) => {
     }
   }
 
+  // Second-to-last slide: "Here's to 2027" -> "Write On." -> "AurAchieve Wrapped 2026"
+  const toast2027Slide = {
+    type: "toast_2027",
+    mood_tone: "happy",
+    kicker: "AurAchieve Wrapped 2026",
+    headline: "Here's to 2027.",
+    body: "Write On.",
+    track_id: slides[slides.length - 1]?.track_id || pool[0] || TINA_TURNER_THE_BEST.trackId,
+  };
+
+  // Final slide always ends with Tina Turner's "The Best" peak moment & lessons learned
+  closingSlide.track_id = TINA_TURNER_THE_BEST.trackId;
+  closingSlide.kicker = closingSlide.kicker || "What 2026 Taught You";
+
+  const finalSlides = [...slides, toast2027Slide, closingSlide].slice(0, MAX_SLIDES);
+
   return {
     overview_title: String(rawOutput?.overview_title || "From heavy nights to brighter days"),
     closing_summary: String(rawOutput?.closing_summary || ""),
-    slides: slides.slice(0, MAX_SLIDES),
-    heavyEntryIds,
+    slides: finalSlides,
   };
 };
 
@@ -880,15 +922,15 @@ const processUser = async (appwrite, env, profile, dryRun) => {
 
   for (const [eid] of entryMediaMap.entries()) {
     if (selectedMedia.length >= 20) break;
-    if (normalized.heavyEntryIds.has(eid)) continue;
     addMediaForEntry(eid, "general");
   }
 
-  // 7. Attach display-only firstName, songs, and safe media allowlist AFTER Vertex AI call
+  // 7. Attach display-only firstName, songs (including Tina Turner finale), and media allowlist AFTER Vertex AI call
   const firstName = (profile.name || "").trim().split(/\s+/)[0] || "friend";
   const storedStats = {
     ...anonymizedStats,
     firstName,
+    closingSong: TINA_TURNER_THE_BEST,
     mediaFiles: selectedMedia,
     allSavedSongs: allSavedSongs.slice(0, 36).map((s) => ({
       trackId: s.trackId,
