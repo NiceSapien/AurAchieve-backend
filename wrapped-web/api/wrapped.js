@@ -65,6 +65,16 @@ export default async function handler(req, res) {
     }
   }
 
+  stats.closingSong = {
+    ...(stats.closingSong || {
+      trackId: "697409668",
+      trackName: "The Best",
+      artistName: "Tina Turner",
+    }),
+    previewUrl: process.env.CLOSING_SONG_URL || "/thebest.mp3",
+    peakStartSec: 127,
+  };
+
   res.setHeader("Cache-Control", "private, max-age=60");
   return res.status(200).json({
     userId,

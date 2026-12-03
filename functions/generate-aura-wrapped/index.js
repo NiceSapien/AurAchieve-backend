@@ -28,7 +28,8 @@ FOLLOW THESE RULES WITH EXTREME STRICTNESS:
 1. ZERO FABRICATION / ZERO ASSUMPTIONS:
    - State ONLY facts, events, living situations, and feelings explicitly written in the user's entries.
    - NEVER invent or assume details they did not write (for example, do NOT say "living independently" unless they explicitly wrote that they live independently).
-2. NO MATERIALISTIC BRAND OR BUILDING NAMES:
+2. USE REAL PEOPLE'S NAMES, NEVER MATERIALISTIC BRANDS:
+   - When the user's journal entries mention real names of friends, partners, family, or classmates, USE THOSE ACTUAL NAMES naturally in the slides—names make the story feel real and alive (do NOT anonymize them into vague phrases like "someone" or "a friend").
    - Never name specific apartment complexes, housing societies, stores, or materialistic brand labels (e.g., instead of naming a specific apartment complex, say "moving to a new place", "living in a new city", or "settling into a new chapter away from home" — grounded ONLY in what they actually wrote).
 3. NO CHEESY PERSONA TITLES & NO MOOD QUIZ:
    - Do NOT invent superhero/corny titles for the user like "The Midnight Architect" or "The Midnight Medical Coat".
@@ -426,7 +427,7 @@ const TINA_TURNER_THE_BEST = {
   artistName: "Tina Turner",
   artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/91/a9/3d/91a93dd8-b591-6aab-21b7-da5669f61a9c/dj.glozlwoq.jpg/300x300bb.jpg",
   previewUrl: getEnv("CLOSING_SONG_URL") || "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d7/29/28/d7292843-4fa2-d51d-1fa6-457c945d681e/mzaf_10620094978141232841.plus.aac.p.m4a",
-  peakStartSec: 126,
+  peakStartSec: 127,
 };
 
 // Normalize 5..25 dynamic slides, insert the "Here's to 2027 / Write On." slide as second-to-last

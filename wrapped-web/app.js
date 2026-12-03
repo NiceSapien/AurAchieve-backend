@@ -10,12 +10,10 @@ const TINA_TURNER_THE_BEST = {
   trackName: "The Best",
   artistName: "Tina Turner",
   artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/91/a9/3d/91a93dd8-b591-6aab-21b7-da5669f61a9c/dj.glozlwoq.jpg/300x300bb.jpg",
-  previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d7/29/28/d7292843-4fa2-d51d-1fa6-457c945d681e/mzaf_10620094978141232841.plus.aac.p.m4a",
-  peakStartSec: 126,
+  previewUrl: "/thebest.mp3",
+  peakStartSec: 127,
   count: 1,
 };
-
-const DRONE_FALLBACK_URL = "https://videos.pexels.com/video-files/3130182/3130182-uhd_2560_1440_30fps.mp4";
 
 const JUSTIN_SONGS = [
   { trackId: "1146195725", trackName: "White Ferrari", artistName: "Frank Ocean", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/45/68/bb4568f3-68cd-619d-fbcb-4e179916545d/BlondCover-Final.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b6/94/4d/b6944d5f-b66c-ef53-6fd5-8f0aaa92846c/mzaf_16355860049074950110.plus.aac.p.m4a", count: 8 },
@@ -71,44 +69,44 @@ const DEMO_DATA = {
     topSongs: JUSTIN_SONGS,
   },
   slides: {
-    overview_title: "From heartbreak and growing pains to finding your own ground at 19",
+    overview_title: "From losing Maya at 19 to finding Sam, Leo, Devon, and your own footing",
     closing_summary: "You outgrew what broke you and started building a life that actually fits.",
     slides: [
-      { type: "hook", mood_tone: "neutral", kicker: "Put on your headphones", headline: "Buckle up,\nJustin.", body: "Fifty-four entries. Nineteen years old. Here is the year that changed how you see yourself.", track_id: "1440818666" },
-      { type: "year_overview", mood_tone: "shift", kicker: "2026 Overview", headline: "11,420 words lived.", body: "You went from late-night heartbreak and feeling lost at 19 to finding real ground in a brand-new city.", track_id: "1146195725" },
-      { type: "chapter_morph", mood_tone: "fond_before", kicker: "January · Before It Broke", headline: "Late-night drives that felt endless.", body: "Back in January, parked under streetlights with the heater on, you genuinely thought those nights were forever.", date_label: "2026-01-11", entry_id: "j_fond_1", track_id: "635016640" },
-      { type: "chapter_story", mood_tone: "fond_before", kicker: "February · Good Memories", headline: "Sharing fries at 1:30 AM.", body: "You wrote down how easy it felt to laugh over cold coffee at the corner diner after terrible days.", entry_id: "j_fond_2", track_id: "1739659142" },
-      { type: "chapter_story", mood_tone: "fond_before", kicker: "Early March · The High Before", headline: "Planning a summer that never happened.", body: "Half your notes in early March were playlists and places you two swore you'd drive to once finals ended.", track_id: "1217977755" },
-      { type: "chapter_story", mood_tone: "heavy", kicker: "April · The Crack", headline: "When the texts got shorter.", body: "For two weeks you kept rereading old threads, trying to pinpoint the exact night the tone shifted.", track_id: "1806531961" },
-      { type: "chapter_story", mood_tone: "heavy", kicker: "April 19 · The Breakup", headline: "Saying goodbye in the rain.", body: "You walked back alone in the rain and wrote 900 words just so the silence in your room wouldn't swallow you.", entry_id: "j_heavy_1", track_id: "1776748883" },
-      { type: "chapter_story", mood_tone: "heavy", kicker: "May · Turning 19", headline: "A birthday that felt way too quiet.", body: "Turning nineteen weeks after a breakup meant blowing out candles while quietly grieving someone who wasn't there.", track_id: "1256607810" },
-      { type: "chapter_story", mood_tone: "heavy", kicker: "June · The Comparison Trap", headline: "Watching everyone else look figured out.", body: "Half your feed was internships and summer trips while you felt stuck in your childhood bedroom refreshing job boards.", track_id: "997914096" },
-      { type: "chapter_story", mood_tone: "heavy", kicker: "July · Running on Empty", headline: "Three nights staring at the ceiling.", body: "You admitted in your July 14 entry that you weren't fine—and stopping the act was the first honest step.", track_id: "1494022968" },
-      { type: "chapter_story", mood_tone: "shift", kicker: "August · Packing Up", headline: "Leaving your hometown behind.", body: "Two suitcases, a half-taped box of books, and a terrified 19-year-old stepping onto a bus to a new city.", track_id: "1122782281" },
-      { type: "chapter_story", mood_tone: "shift", kicker: "September · New Campus", headline: "Walking paths where nobody knew your past.", body: "Nobody in this new city knew who broke your heart in April. For the first time, you got to introduce yourself fresh.", entry_id: "j_turn_1", track_id: "251499791" },
-      { type: "chapter_story", mood_tone: "shift", kicker: "September 18 · First 6AM Run", headline: "Trading 2AM spirals for early mornings.", body: "You laced up running shoes at dawn just to prove to yourself you could keep one small promise.", track_id: "1657869393" },
-      { type: "chapter_story", mood_tone: "growth", kicker: "October · Building Again", headline: "Falling back in love with your craft.", body: "At a cluttered desk with cheap coffee, you spent four straight nights shipping a side project you'd abandoned in May.", entry_id: "j_grow_1", track_id: "1658650499" },
-      { type: "chapter_story", mood_tone: "growth", kicker: "October · Boundary Check", headline: "You didn't text back at midnight.", body: "When an old number popped up after six months, you stared at the screen, closed the phone, and went to sleep.", track_id: "1438243871" },
-      { type: "chapter_story", mood_tone: "growth", kicker: "October · Finding Your People", headline: "New friends who actually show up.", body: "Three guys from your floor turned a random Tuesday study session into a weekly ritual that kept you grounded.", track_id: "1640463908" },
-      { type: "chapter_story", mood_tone: "growth", kicker: "November · Real Confidence", headline: "Speaking up without shrinking.", body: "You pitched your idea in front of forty people—voice shaking at first, steady by the end.", track_id: "1674217008" },
+      { type: "hook", mood_tone: "neutral", kicker: "Put on your headphones", headline: "Buckle up,\nJustin.", body: "Fifty-four entries. Nineteen years old. Every person, city, and late night that shaped your 2026.", track_id: "1440818666" },
+      { type: "year_overview", mood_tone: "shift", kicker: "2026 Overview", headline: "11,420 words lived.", body: "From driving around with Maya in January to starting over in a new city with Sam, Leo, and Devon.", track_id: "1146195725" },
+      { type: "chapter_morph", mood_tone: "fond_before", kicker: "January · Before It Broke", headline: "Parked with Maya in the snow.", body: "Back in January, eating cold fries in your car while Maya hijacked the aux, you genuinely thought those nights were forever.", date_label: "2026-01-11", entry_id: "j_fond_1", track_id: "635016640" },
+      { type: "chapter_story", mood_tone: "fond_before", kicker: "February · Good Memories", headline: "1:30 AM at the corner diner.", body: "You wrote about how easy it was to laugh with Maya and Ethan at that sticky booth after terrible shifts.", entry_id: "j_fond_2", track_id: "1739659142" },
+      { type: "chapter_story", mood_tone: "fond_before", kicker: "Early March · The High Before", headline: "Mapping out a July road trip.", body: "Half your notes in early March were playlists and coastal stops you and Maya swore you'd hit once finals ended.", track_id: "1217977755" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "April · The Crack", headline: "When Maya's texts turned polite.", body: "For two weeks you kept rereading old threads with Ethan at 2am, trying to guess the exact night Maya checked out.", track_id: "1806531961" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "April 19 · The Breakup", headline: "Walking home alone in the rain.", body: "After Maya ended it outside the train station, you wrote 900 words just so the quiet in your room wouldn't swallow you.", entry_id: "j_heavy_1", track_id: "1776748883" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "May · Turning 19", headline: "A birthday only Hannah remembered right.", body: "Turning nineteen weeks after Maya left felt hollow—your sister Hannah showing up with cheap cake was the one bright spot.", track_id: "1256607810" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "June · The Comparison Trap", headline: "Watching Ethan and old classmates move on.", body: "Half your feed was internships and summer trips while you felt stuck at home refreshing job boards at noon.", track_id: "997914096" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "July · Running on Empty", headline: "Three nights staring at the ceiling.", body: "You finally told Hannah on July 14 that you weren't fine—and stopping the act was the first real breath you took.", track_id: "1494022968" },
+      { type: "chapter_story", mood_tone: "shift", kicker: "August · Packing Up", headline: "Saying goodbye to Ethan at the bus stop.", body: "Two suitcases, a half-taped box of books, and Ethan dapping you up before you left for a city where nobody knew you.", track_id: "1122782281" },
+      { type: "chapter_story", mood_tone: "shift", kicker: "September · New Campus", headline: "Paths where nobody knew about April.", body: "Nobody in this new city knew who Maya was or how bad spring felt. For the first time, you got to start fresh.", entry_id: "j_turn_1", track_id: "251499791" },
+      { type: "chapter_story", mood_tone: "shift", kicker: "September 18 · 6AM Track", headline: "Coach Miller's 6AM rule.", body: "You dragged yourself onto the track before sunrise with Devon just to prove you could keep one small promise.", track_id: "1657869393" },
+      { type: "chapter_story", mood_tone: "growth", kicker: "October · Building Again", headline: "Four straight nights shipping with Priya.", body: "Over cheap coffee with your lab partner Priya, you finished the project you'd abandoned back in May.", entry_id: "j_grow_1", track_id: "1658650499" },
+      { type: "chapter_story", mood_tone: "growth", kicker: "October · Boundary Check", headline: "You didn't text Maya back at midnight.", body: "When Maya's name lit up your lock screen six months later, you read it, locked your phone, and went back to sleep.", track_id: "1438243871" },
+      { type: "chapter_story", mood_tone: "growth", kicker: "October · Finding Your Crew", headline: "Tuesdays with Sam, Leo, and Devon.", body: "What started as cramming calc with Sam, Leo, and Devon turned into the weekly routine that kept you grounded.", track_id: "1640463908" },
+      { type: "chapter_story", mood_tone: "growth", kicker: "November · Real Confidence", headline: "Pitching in Dr. Kapoor's seminar.", body: "You presented your build in front of forty people—voice shaking for the first thirty seconds, steady by the end.", track_id: "1674217008" },
       { type: "top_list", mood_tone: "growth", kicker: "Your 2026 Rotation", headline: "Top 5 tracks that carried you", items: [], track_id: "1146195725" },
-      { type: "chapter_story", mood_tone: "happy", kicker: "November · Pure Joy", headline: "Screaming lyrics under stage lights.", body: "Zero thoughts about spring—just lungs out in a packed crowd with friends who didn't exist in your life six months ago.", entry_id: "j_happy_2", track_id: "1022164261" },
-      { type: "chapter_story", mood_tone: "happy", kicker: "November · Spontaneous Drive", headline: "Salt air and zero plans.", body: "Skipping the weekend routine to drive out to the coast until the sky went orange.", entry_id: "j_happy_1", track_id: "1445949267" },
-      { type: "chapter_story", mood_tone: "happy", kicker: "November 28 · Golden Hour", headline: "Watching the sun drop with real friends.", body: "You wrote: 'For the first time all year, I'm not wishing I was in another month.'", entry_id: "j_happy_3", track_id: "1440892167" },
-      { type: "mosaic_zoom", mood_tone: "happy", kicker: "The Brighter Half", headline: "Proof that life got light again.", body: "Every new city walk, concert night, and album cover that made the second half of 2026 yours.", entry_ids: ["j_happy_2", "j_happy_3", "j_happy_4"], track_id: "1440903307" },
-      { type: "chapter_story", mood_tone: "happy", kicker: "December · Line of the Year", headline: "“I stopped asking why it ended and started noticing who stayed.”", body: "Written in your December 1 journal—finally at peace with being 19 and unfinished.", track_id: "1146195725" },
+      { type: "chapter_story", mood_tone: "happy", kicker: "November · Pure Joy", headline: "Screaming lyrics next to Sam and Leo.", body: "Zero thoughts about spring—just lungs out in a packed crowd with Sam, Leo, and Priya under neon stage lights.", entry_id: "j_happy_2", track_id: "1022164261" },
+      { type: "chapter_story", mood_tone: "happy", kicker: "November · Spontaneous Drive", headline: "Devon's busted Honda to the coast.", body: "Skipping a Sunday study block with Devon and Sam just to watch the sky turn orange over the water.", entry_id: "j_happy_1", track_id: "1445949267" },
+      { type: "chapter_story", mood_tone: "happy", kicker: "November 28 · Golden Hour", headline: "Sunset on the beach with the whole crew.", body: "You wrote: 'Watching Leo argue about music while Priya and Ethan laughed on FaceTime—I'm not wishing for another month.'", entry_id: "j_happy_3", track_id: "1440892167" },
+      { type: "mosaic_zoom", mood_tone: "happy", kicker: "The Brighter Half", headline: "Proof that life got light again.", body: "Every campus walk, concert night with Sam and Leo, and song that made the second half of 2026 yours.", entry_ids: ["j_happy_2", "j_happy_3", "j_happy_4"], track_id: "1440903307" },
+      { type: "chapter_story", mood_tone: "happy", kicker: "December · Line of the Year", headline: "“I stopped asking why Maya left and started noticing who showed up.”", body: "Written after dinner with Hannah and Ethan—finally at peace with being 19 and unfinished.", track_id: "1146195725" },
       { type: "toast_2027", mood_tone: "happy", kicker: "AurAchieve Wrapped 2026", headline: "Here's to 2027.", body: "Write On.", track_id: TINA_TURNER_THE_BEST.trackId },
       {
         type: "closing_reflection",
         mood_tone: "happy",
         kicker: "What 2026 Taught You",
         headline: "Simply the best ahead.",
-        body: "Nineteen wasn't supposed to be clean—it was supposed to wake you up.",
+        body: "Nineteen wasn't supposed to be neat—it showed you who stays.",
         traits: [
-          "Good memories before a loss were still real.",
-          "New cities don't erase pain, they give you room to outgrow it.",
-          "Consistency on boring mornings beats waiting to feel motivated.",
-          "The right friends make starting over feel like home.",
+          "The good nights with Maya before April were still real.",
+          "People like Hannah and Ethan carry you further than pride ever will.",
+          "New cities give you space to meet your Sam, Leo, and Devon.",
+          "Keeping promises at 6AM beats waiting to feel motivated.",
         ],
         track_id: "1440903307",
       },
@@ -336,7 +334,8 @@ async function preloadAndEnter(wrapped) {
       seenAudio.add(s.trackId);
       tasks.push(async () => {
         try {
-          const r = await fetchWithTimeout(s.previewUrl, 6000);
+          const timeout = s.trackId === TINA_TURNER_THE_BEST.trackId ? 18000 : 7000;
+          const r = await fetchWithTimeout(s.previewUrl, timeout);
           if (r.ok) {
             state.audioBlobUrls.set(s.trackId, URL.createObjectURL(await r.blob()));
           }
@@ -478,10 +477,11 @@ function goSlide(target) {
 function getSongsList() {
   const top = state.data?.stats?.topSongs || [];
   const all = state.data?.stats?.allSavedSongs || [];
-  const closing = state.data?.stats?.closingSong || TINA_TURNER_THE_BEST;
-  const merged = [...top];
-  for (const s of [...all, closing]) {
-    if (s && !merged.some((x) => x.trackId === s.trackId)) merged.push(s);
+  const merged = [TINA_TURNER_THE_BEST];
+  for (const s of [...top, ...all]) {
+    if (s && s.trackId !== TINA_TURNER_THE_BEST.trackId && !merged.some((x) => x.trackId === s.trackId)) {
+      merged.push(s);
+    }
   }
   return merged;
 }
@@ -578,7 +578,10 @@ function playSongById(trackId) {
       audioEl.src = src;
       audioEl.muted = state.muted;
       const startSec = Number(song.peakStartSec) || 0;
+      let started = false;
       const startPlay = () => {
+        if (started) return;
+        started = true;
         if (startSec > 0 && Number.isFinite(audioEl.duration) && audioEl.duration > startSec + 5) {
           try { audioEl.currentTime = startSec; } catch {}
         }
@@ -626,7 +629,6 @@ function runEntranceProgress(durationMs = 1350) {
 }
 
 function renderSlide() {
-  clearInterval(state._toastBgTimer);
   const stats = state.data.stats;
   const idx = state.slideIndex;
   const total = state.slidesList.length;
@@ -787,23 +789,14 @@ function renderSlide() {
     }
     runEntranceProgress(1600);
   } else if (slide.type === "toast_2027") {
-    // Second-to-last slide: Tina Turner "The Best", fading user photos or drone backdrop + dots,
-    // cycling "Here's to 2027." -> "Write On." -> "This was 2026 in [Name]'s life. AurAchieve Wrapped 2026"
+    // Second-to-last slide: Tina Turner "The Best" from 2:07 over shifting iridescent color gradients
     const name = stats.firstName || "friend";
-    const bgPhotos = (stats.mediaFiles || []).filter((m) => m.kind === "image").slice(0, 8);
-    const bgItemsHtml = bgPhotos.length >= 2
-      ? bgPhotos.map((m, i) => {
-          const url = state.mediaBlobUrls.get(m.fileId) || resolveMediaSrc(m);
-          return url ? `<img class="toast-bg-slide ${i === 0 ? "active" : ""}" src="${esc(url)}" alt="" />` : "";
-        }).join("")
-      : `<video class="toast-bg-slide active" src="${esc(DRONE_FALLBACK_URL)}" autoplay muted loop playsinline webkit-playsinline></video>`;
-
     stage.innerHTML = `
       <div class="toast-2027-stage">
-        <div class="toast-backdrop" id="toast-backdrop">
-          ${bgItemsHtml}
-          <div class="toast-dots"></div>
-          <div class="toast-vignette"></div>
+        <div class="toast-backdrop" aria-hidden="true">
+          <div class="toast-gradient-orb o1"></div>
+          <div class="toast-gradient-orb o2"></div>
+          <div class="toast-gradient-orb o3"></div>
         </div>
         <div class="toast-phrase p1">${esc(slide.headline || "Here's to 2027.")}</div>
         <div class="toast-phrase p2">${esc(slide.body || "Write On.")}</div>
@@ -812,23 +805,8 @@ function renderSlide() {
           <span class="toast-brand-sub">AurAchieve Wrapped 2026</span>
         </div>
       </div>`;
-
-    clearInterval(state._toastBgTimer);
-    if (bgPhotos.length >= 2) {
-      let bgIdx = 0;
-      state._toastBgTimer = setInterval(() => {
-        const slides = document.querySelectorAll("#toast-backdrop .toast-bg-slide");
-        if (!slides.length) {
-          clearInterval(state._toastBgTimer);
-          return;
-        }
-        slides.forEach((el, j) => el.classList.toggle("active", j === bgIdx % slides.length));
-        bgIdx += 1;
-      }, 1750);
-    }
     runEntranceProgress(5200);
   } else {
-    clearInterval(state._toastBgTimer);
     // Final slide: What 2026 Taught You
     const lessons = Array.isArray(slide.traits) ? slide.traits.slice(0, 4) : [];
     stage.innerHTML = `
