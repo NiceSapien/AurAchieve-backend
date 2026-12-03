@@ -11,9 +11,11 @@ const TINA_TURNER_THE_BEST = {
   artistName: "Tina Turner",
   artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/91/a9/3d/91a93dd8-b591-6aab-21b7-da5669f61a9c/dj.glozlwoq.jpg/300x300bb.jpg",
   previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d7/29/28/d7292843-4fa2-d51d-1fa6-457c945d681e/mzaf_10620094978141232841.plus.aac.p.m4a",
-  peakStartSec: 8,
+  peakStartSec: 126,
   count: 1,
 };
+
+const DRONE_FALLBACK_URL = "https://videos.pexels.com/video-files/3130182/3130182-uhd_2560_1440_30fps.mp4";
 
 const JUSTIN_SONGS = [
   { trackId: "1146195725", trackName: "White Ferrari", artistName: "Frank Ocean", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/45/68/bb4568f3-68cd-619d-fbcb-4e179916545d/BlondCover-Final.jpg/300x300bb.jpg", previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b6/94/4d/b6944d5f-b66c-ef53-6fd5-8f0aaa92846c/mzaf_16355860049074950110.plus.aac.p.m4a", count: 8 },
@@ -95,7 +97,7 @@ const DEMO_DATA = {
       { type: "chapter_story", mood_tone: "happy", kicker: "November 28 · Golden Hour", headline: "Watching the sun drop with real friends.", body: "You wrote: 'For the first time all year, I'm not wishing I was in another month.'", entry_id: "j_happy_3", track_id: "1440892167" },
       { type: "mosaic_zoom", mood_tone: "happy", kicker: "The Brighter Half", headline: "Proof that life got light again.", body: "Every new city walk, concert night, and album cover that made the second half of 2026 yours.", entry_ids: ["j_happy_2", "j_happy_3", "j_happy_4"], track_id: "1440903307" },
       { type: "chapter_story", mood_tone: "happy", kicker: "December · Line of the Year", headline: "“I stopped asking why it ended and started noticing who stayed.”", body: "Written in your December 1 journal—finally at peace with being 19 and unfinished.", track_id: "1146195725" },
-      { type: "toast_2027", mood_tone: "happy", kicker: "AurAchieve Wrapped 2026", headline: "Here's to 2027.", body: "Write On.", track_id: "1440903307" },
+      { type: "toast_2027", mood_tone: "happy", kicker: "AurAchieve Wrapped 2026", headline: "Here's to 2027.", body: "Write On.", track_id: TINA_TURNER_THE_BEST.trackId },
       {
         type: "closing_reflection",
         mood_tone: "happy",
@@ -108,7 +110,7 @@ const DEMO_DATA = {
           "Consistency on boring mornings beats waiting to feel motivated.",
           "The right friends make starting over feel like home.",
         ],
-        track_id: TINA_TURNER_THE_BEST.trackId,
+        track_id: "1440903307",
       },
     ],
   },
@@ -221,23 +223,23 @@ function normalizeSlidesPayload(raw) {
     });
   }
 
-  // Ensure toast_2027 is always the second-to-last slide & closing_reflection is final with Tina Turner
-  const hasToast = list.some((s) => s.type === "toast_2027");
+  // Ensure toast_2027 is always the second-to-last slide playing Tina Turner's "The Best"
+  const toastIdx = list.findIndex((s) => s.type === "toast_2027");
   const closingIdx = list.findIndex((s) => s.type === "closing_reflection");
-  if (!hasToast) {
+  if (toastIdx < 0) {
     const toast = {
       type: "toast_2027",
       mood_tone: "happy",
       kicker: "AurAchieve Wrapped 2026",
       headline: "Here's to 2027.",
       body: "Write On.",
-      track_id: list[Math.max(0, list.length - 2)]?.track_id || "",
+      track_id: TINA_TURNER_THE_BEST.trackId,
     };
     if (closingIdx >= 0) list.splice(closingIdx, 0, toast);
     else list.push(toast);
+  } else {
+    list[toastIdx].track_id = TINA_TURNER_THE_BEST.trackId;
   }
-  const finalSlide = list[list.length - 1];
-  if (finalSlide) finalSlide.track_id = TINA_TURNER_THE_BEST.trackId;
   return list.slice(0, 25);
 }
 
@@ -491,7 +493,7 @@ function assignUniqueSlideTracks(slidesList) {
   let prev = "";
   for (let i = 0; i < slidesList.length; i += 1) {
     const slide = slidesList[i];
-    if (i === slidesList.length - 1 || slide.type === "closing_reflection") {
+    if (slide.type === "toast_2027") {
       slide.track_id = TINA_TURNER_THE_BEST.trackId;
       continue;
     }
@@ -577,7 +579,7 @@ function playSongById(trackId) {
       audioEl.muted = state.muted;
       const startSec = Number(song.peakStartSec) || 0;
       const startPlay = () => {
-        if (startSec > 0) {
+        if (startSec > 0 && Number.isFinite(audioEl.duration) && audioEl.duration > startSec + 5) {
           try { audioEl.currentTime = startSec; } catch {}
         }
         audioEl.play().catch(() => {});
@@ -624,6 +626,7 @@ function runEntranceProgress(durationMs = 1350) {
 }
 
 function renderSlide() {
+  clearInterval(state._toastBgTimer);
   const stats = state.data.stats;
   const idx = state.slideIndex;
   const total = state.slidesList.length;
@@ -784,21 +787,54 @@ function renderSlide() {
     }
     runEntranceProgress(1600);
   } else if (slide.type === "toast_2027") {
-    // Second-to-last slide: Here's to 2027 -> Write On. -> AurAchieve Wrapped 2026 (fade in & out sequence)
+    // Second-to-last slide: Tina Turner "The Best", fading user photos or drone backdrop + dots,
+    // cycling "Here's to 2027." -> "Write On." -> "This was 2026 in [Name]'s life. AurAchieve Wrapped 2026"
+    const name = stats.firstName || "friend";
+    const bgPhotos = (stats.mediaFiles || []).filter((m) => m.kind === "image").slice(0, 8);
+    const bgItemsHtml = bgPhotos.length >= 2
+      ? bgPhotos.map((m, i) => {
+          const url = state.mediaBlobUrls.get(m.fileId) || resolveMediaSrc(m);
+          return url ? `<img class="toast-bg-slide ${i === 0 ? "active" : ""}" src="${esc(url)}" alt="" />` : "";
+        }).join("")
+      : `<video class="toast-bg-slide active" src="${esc(DRONE_FALLBACK_URL)}" autoplay muted loop playsinline webkit-playsinline></video>`;
+
     stage.innerHTML = `
       <div class="toast-2027-stage">
+        <div class="toast-backdrop" id="toast-backdrop">
+          ${bgItemsHtml}
+          <div class="toast-dots"></div>
+          <div class="toast-vignette"></div>
+        </div>
         <div class="toast-phrase p1">${esc(slide.headline || "Here's to 2027.")}</div>
         <div class="toast-phrase p2">${esc(slide.body || "Write On.")}</div>
-        <div class="toast-phrase p3">${esc(slide.kicker || "AurAchieve Wrapped 2026")}</div>
+        <div class="toast-phrase p3">
+          <span>This was 2026 in ${esc(name)}'s life.</span>
+          <span class="toast-brand-sub">AurAchieve Wrapped 2026</span>
+        </div>
       </div>`;
-    runEntranceProgress(4800);
+
+    clearInterval(state._toastBgTimer);
+    if (bgPhotos.length >= 2) {
+      let bgIdx = 0;
+      state._toastBgTimer = setInterval(() => {
+        const slides = document.querySelectorAll("#toast-backdrop .toast-bg-slide");
+        if (!slides.length) {
+          clearInterval(state._toastBgTimer);
+          return;
+        }
+        slides.forEach((el, j) => el.classList.toggle("active", j === bgIdx % slides.length));
+        bgIdx += 1;
+      }, 1750);
+    }
+    runEntranceProgress(5200);
   } else {
-    // Final slide: What 2026 Taught You + Tina Turner "The Best" peak moment
+    clearInterval(state._toastBgTimer);
+    // Final slide: What 2026 Taught You
     const lessons = Array.isArray(slide.traits) ? slide.traits.slice(0, 4) : [];
     stage.innerHTML = `
       <div class="archetype-wrap">
         <p class="kicker">${esc(slide.kicker || "What 2026 Taught You")}</p>
-        <h1 class="hero-display" style="font-size:clamp(28px,7.8vw,40px)">${esc(slide.headline || "Simply the best ahead.")}</h1>
+        <h1 class="hero-display" style="font-size:clamp(28px,7.8vw,40px)">${esc(slide.headline || "Take these into 2027.")}</h1>
         <p class="punchline">${esc(slide.body || "")}</p>
         ${lessons.length ? `
           <div class="lessons-list">
@@ -810,7 +846,7 @@ function renderSlide() {
     runEntranceProgress(1400);
   }
 
-  playSongById(idx === total - 1 ? TINA_TURNER_THE_BEST.trackId : trackId);
+  playSongById(slide.type === "toast_2027" ? TINA_TURNER_THE_BEST.trackId : trackId);
 }
 
 function animateOdometer(targetDate, labelText) {

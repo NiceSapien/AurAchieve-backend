@@ -201,14 +201,15 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, life showcase separation,
     const happySlide = savedSlides.slides.find((s: { mood_tone: string; type: string }) => s.mood_tone === "happy" && s.type === "chapter_story");
     assertEquals(happySlide.entry_ids, ["m0", "m2"]);
 
-    // Second-to-last slide is toast_2027; final slide ends with Tina Turner "The Best" (697409668)
+    // Second-to-last slide ("Write On.") plays Tina Turner "The Best" (697409668); final slide uses user's own track
     const len = savedSlides.slides.length;
     assertEquals(len >= 5 && len <= 25, true);
     assertEquals(savedSlides.slides[len - 2].type, "toast_2027");
     assertEquals(savedSlides.slides[len - 2].headline, "Here's to 2027.");
     assertEquals(savedSlides.slides[len - 2].body, "Write On.");
+    assertEquals(savedSlides.slides[len - 2].track_id, "697409668");
     assertEquals(savedSlides.slides[len - 1].type, "closing_reflection");
-    assertEquals(savedSlides.slides[len - 1].track_id, "697409668");
+    assertEquals(savedSlides.slides[len - 1].track_id !== "697409668", true);
     assertEquals(savedStats.closingSong.trackName, "The Best");
 
     // Distinct tracks enforced across story slides when 3 songs exist

@@ -425,12 +425,12 @@ const TINA_TURNER_THE_BEST = {
   trackName: "The Best",
   artistName: "Tina Turner",
   artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/91/a9/3d/91a93dd8-b591-6aab-21b7-da5669f61a9c/dj.glozlwoq.jpg/300x300bb.jpg",
-  previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d7/29/28/d7292843-4fa2-d51d-1fa6-457c945d681e/mzaf_10620094978141232841.plus.aac.p.m4a",
-  peakStartSec: 8,
+  previewUrl: getEnv("CLOSING_SONG_URL") || "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d7/29/28/d7292843-4fa2-d51d-1fa6-457c945d681e/mzaf_10620094978141232841.plus.aac.p.m4a",
+  peakStartSec: 126,
 };
 
-// Normalize 5..25 dynamic slides, insert the "Here's to 2027" fade slide as second-to-last,
-// bind the final lessons slide to Tina Turner's "The Best", and assign distinct songs per slide
+// Normalize 5..25 dynamic slides, insert the "Here's to 2027 / Write On." slide as second-to-last
+// playing Tina Turner's "The Best", and assign distinct songs across all remaining slides
 const normalizeDynamicWrapped = (rawOutput, allSavedSongs, stats) => {
   let slides = Array.isArray(rawOutput?.slides)
     ? rawOutput.slides.filter((s) => s && s.type !== "vibe_quiz" && s.type !== "toast_2027")
@@ -447,7 +447,7 @@ const normalizeDynamicWrapped = (rawOutput, allSavedSongs, stats) => {
         headline: "Take these lessons forward.",
         body: rawOutput?.closing_summary || "You carried yourself through every chapter and came out wiser.",
         traits: ["Feel everything honestly", "Protect your peace", "Keep building"],
-        track_id: TINA_TURNER_THE_BEST.trackId,
+        track_id: "",
       };
 
   // Reserve 2 slots at the end for toast_2027 + closing_reflection
@@ -484,15 +484,16 @@ const normalizeDynamicWrapped = (rawOutput, allSavedSongs, stats) => {
     });
   }
 
-  // Assign distinct saved songs across story slides without consecutive repeats
+  // Assign distinct saved songs across story slides + final closing slide
   const validPool = allSavedSongs.filter((s) => s.previewUrl).map((s) => s.trackId);
   const fallbackPool = allSavedSongs.map((s) => s.trackId);
   const pool = validPool.length ? validPool : fallbackPool;
+  const storyAndClosing = [...slides, closingSlide];
 
   if (pool.length > 0) {
     const used = new Set();
     let prevTrack = "";
-    for (const s of slides) {
+    for (const s of storyAndClosing) {
       const req = s.track_id;
       if (req && pool.includes(req) && req !== prevTrack && (!used.has(req) || used.size >= pool.length)) {
         used.add(req);
@@ -508,18 +509,16 @@ const normalizeDynamicWrapped = (rawOutput, allSavedSongs, stats) => {
     }
   }
 
-  // Second-to-last slide: "Here's to 2027" -> "Write On." -> "AurAchieve Wrapped 2026"
+  // Second-to-last slide ("Write On.") plays Tina Turner's "The Best"
   const toast2027Slide = {
     type: "toast_2027",
     mood_tone: "happy",
     kicker: "AurAchieve Wrapped 2026",
     headline: "Here's to 2027.",
     body: "Write On.",
-    track_id: slides[slides.length - 1]?.track_id || pool[0] || TINA_TURNER_THE_BEST.trackId,
+    track_id: TINA_TURNER_THE_BEST.trackId,
   };
 
-  // Final slide always ends with Tina Turner's "The Best" peak moment & lessons learned
-  closingSlide.track_id = TINA_TURNER_THE_BEST.trackId;
   closingSlide.kicker = closingSlide.kicker || "What 2026 Taught You";
 
   const finalSlides = [...slides, toast2027Slide, closingSlide].slice(0, MAX_SLIDES);
