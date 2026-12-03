@@ -209,8 +209,19 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, life showcase separation,
     assertEquals(savedSlides.slides[len - 2].body, "Write On.");
     assertEquals(savedSlides.slides[len - 2].track_id, "697409668");
     assertEquals(savedSlides.slides[len - 1].type, "closing_reflection");
-    assertEquals(savedSlides.slides[len - 1].track_id !== "697409668", true);
+    assertEquals(savedSlides.slides[len - 1].track_id, "697409668");
     assertEquals(savedStats.closingSong.trackName, "The Best");
+
+    // Entry-bound song fidelity: even though mock Gemini put "101" everywhere, m0 breakup slide must get m0's song ("102"),
+    // m1 turning point must get m1's song ("103"), and happy slide (m0+m2) must prefer m2's happy song ("101")
+    const heavySlide = savedSlides.slides.find((s: { mood_tone: string; type: string }) => s.mood_tone === "heavy");
+    const shiftSlide = savedSlides.slides.find((s: { entry_id?: string }) => s.entry_id === "m1");
+    assertEquals(heavySlide.track_id, "102");
+    assertEquals(shiftSlide.track_id, "103");
+    assertEquals(happySlide.track_id, "101");
+    assertEquals(savedStats.entrySongs.m0, ["102"]);
+    assertEquals(savedStats.entrySongs.m1, ["103"]);
+    assertEquals(savedStats.entrySongs.m2, ["101"]);
 
     // Distinct tracks enforced across story slides when 3 songs exist
     const firstThreeTracks = new Set([
@@ -220,10 +231,14 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, life showcase separation,
     ]);
     assertEquals(firstThreeTracks.size, 3);
 
-    // Verify email sent with signed passwordless Vercel link and overview teaser
+    // Verify email sent with signed passwordless link, overview teaser, happy user photo (never heavy photo), and no top-song row
     assertEquals(sentEmails.length, 1);
-    assertMatch(String(sentEmails[0].content), /From heavy nights to brighter days/);
-    assertMatch(String(sentEmails[0].content), /https:\/\/aurachieve-backend-wrapped-web\.vercel\.app\/\?u=user_ok&amp;t=[A-Za-z0-9_-]+/);
+    const emailHtml = String(sentEmails[0].content);
+    assertMatch(emailHtml, /From heavy nights to brighter days/);
+    assertMatch(emailHtml, /https:\/\/aurachieve-backend-wrapped-web\.vercel\.app\/\?u=user_ok&amp;t=[A-Za-z0-9_-]+/);
+    assertMatch(emailHtml, /\/api\/media\?u=user_ok&amp;t=[A-Za-z0-9_-]+&amp;f=image_happy\.webp/);
+    assertEquals(emailHtml.includes("image_heavy.webp"), false);
+    assertEquals(emailHtml.includes("#1 2026 Soundtrack"), false);
 
     // Verify idempotency
     const secondRun = await mod.default({

@@ -41,15 +41,14 @@ const JUSTIN_SONGS = [
 ];
 
 const JUSTIN_MEDIA = [
-  { entryId: "j_fond_1", fileId: "j_vid_city", kind: "video", role: "fond_before", url: "https://videos.pexels.com/video-files/3326847/3326847-hd_1280_720_24fps.mp4" },
-  { entryId: "j_fond_2", fileId: "j_img_diner", kind: "image", role: "fond_before", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Brooklyn_Diner%2C_New_York_City_%282024%29-L1006207.jpg/960px-Brooklyn_Diner%2C_New_York_City_%282024%29-L1006207.jpg" },
-  { entryId: "j_heavy_1", fileId: "j_img_rain", kind: "image", role: "heavy", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Rainy_Lights.jpg/960px-Rainy_Lights.jpg" },
-  { entryId: "j_turn_1", fileId: "j_img_campus", kind: "image", role: "shift", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Scripps_College_Tulip_Tree_Walk.jpg/960px-Scripps_College_Tulip_Tree_Walk.jpg" },
-  { entryId: "j_grow_1", fileId: "j_img_coffee", kind: "image", role: "growth", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Coffee-desk-laptop-notebook_%2824244320481%29.jpg/960px-Coffee-desk-laptop-notebook_%2824244320481%29.jpg" },
-  { entryId: "j_happy_1", fileId: "j_vid_coast", kind: "video", role: "happy", url: "https://videos.pexels.com/video-files/17169505/17169505-hd_1080_1920_30fps.mp4" },
-  { entryId: "j_happy_2", fileId: "j_img_concert", kind: "image", role: "happy", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Live_rock_concert_featuring_musicians_playing_electric_guitars_on_stage_at_night_with_vibrant_lights_and_an_enthusiastic_crowd_present.jpg/960px-Live_rock_concert_featuring_musicians_playing_electric_guitars_on_stage_at_night_with_vibrant_lights_and_an_enthusiastic_crowd_present.jpg" },
-  { entryId: "j_happy_3", fileId: "j_img_friends", kind: "image", role: "happy", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/A_Sunset_shared_with_friends.jpg/960px-A_Sunset_shared_with_friends.jpg" },
-  { entryId: "j_happy_4", fileId: "j_img_ocean", kind: "image", role: "happy", url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1080&q=80" },
+  { entryId: "j_fond_1", fileId: "j_img_dublin", kind: "image", role: "fond_before", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Darkey_Kelly%E2%80%99s_pub%2C_Dublin_2026.jpg/960px-Darkey_Kelly%E2%80%99s_pub%2C_Dublin_2026.jpg" },
+  { entryId: "j_fond_2", fileId: "j_img_edinburgh", kind: "image", role: "fond_before", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Sunset_at_Edinburgh_Castle.jpg/960px-Sunset_at_Edinburgh_Castle.jpg" },
+  { entryId: "j_heavy_1", fileId: "j_img_london_rain", kind: "image", role: "heavy", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Heavy_rain_on_the_Euston_Road_-_geograph.org.uk_-_5976167.jpg/960px-Heavy_rain_on_the_Euston_Road_-_geograph.org.uk_-_5976167.jpg" },
+  { entryId: "j_turn_1", fileId: "j_img_glencoe", kind: "image", role: "shift", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Glencoe_Lochan_reflections_3_20211022.jpg/960px-Glencoe_Lochan_reflections_3_20211022.jpg" },
+  { entryId: "j_grow_1", fileId: "j_img_lakedistrict", kind: "image", role: "growth", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Buttermere%2C_Derwent%2C_Lake_District%2C_England_-_49656086753.jpg/960px-Buttermere%2C_Derwent%2C_Lake_District%2C_England_-_49656086753.jpg" },
+  { entryId: "j_happy_1", fileId: "j_img_cornwall", kind: "image", role: "happy", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Crackin_Cornish_Coast_%28208137151%29.jpeg/960px-Crackin_Cornish_Coast_%28208137151%29.jpeg" },
+  { entryId: "j_happy_2", fileId: "j_img_moher", kind: "image", role: "happy", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Ireland_Cliffs_of_Moher_BW_2025-09-11_14-27-51.jpg/960px-Ireland_Cliffs_of_Moher_BW_2025-09-11_14-27-51.jpg" },
+  { entryId: "j_happy_3", fileId: "j_vid_coast", kind: "video", role: "happy", url: "https://videos.pexels.com/video-files/17169505/17169505-hd_1080_1920_30fps.mp4" },
 ];
 
 // 25-Slide Deeply Personal 2026 Preview for Justin (19)
@@ -69,32 +68,32 @@ const DEMO_DATA = {
     topSongs: JUSTIN_SONGS,
   },
   slides: {
-    overview_title: "From losing Maya at 19 to finding Sam, Leo, Devon, and your own footing",
+    overview_title: "From losing Chloe at 19 to finding Callum, Oliver, Liam, and your own footing",
     closing_summary: "You outgrew what broke you and started building a life that actually fits.",
     slides: [
-      { type: "hook", mood_tone: "neutral", kicker: "Put on your headphones", headline: "Buckle up,\nJustin.", body: "Fifty-four entries. Nineteen years old. Every person, city, and late night that shaped your 2026.", track_id: "1440818666" },
-      { type: "year_overview", mood_tone: "shift", kicker: "2026 Overview", headline: "11,420 words lived.", body: "From driving around with Maya in January to starting over in a new city with Sam, Leo, and Devon.", track_id: "1146195725" },
-      { type: "chapter_morph", mood_tone: "fond_before", kicker: "January · Before It Broke", headline: "Parked with Maya in the snow.", body: "Back in January, eating cold fries in your car while Maya hijacked the aux, you genuinely thought those nights were forever.", date_label: "2026-01-11", entry_id: "j_fond_1", track_id: "635016640" },
-      { type: "chapter_story", mood_tone: "fond_before", kicker: "February · Good Memories", headline: "1:30 AM at the corner diner.", body: "You wrote about how easy it was to laugh with Maya and Ethan at that sticky booth after terrible shifts.", entry_id: "j_fond_2", track_id: "1739659142" },
-      { type: "chapter_story", mood_tone: "fond_before", kicker: "Early March · The High Before", headline: "Mapping out a July road trip.", body: "Half your notes in early March were playlists and coastal stops you and Maya swore you'd hit once finals ended.", track_id: "1217977755" },
-      { type: "chapter_story", mood_tone: "heavy", kicker: "April · The Crack", headline: "When Maya's texts turned polite.", body: "For two weeks you kept rereading old threads with Ethan at 2am, trying to guess the exact night Maya checked out.", track_id: "1806531961" },
-      { type: "chapter_story", mood_tone: "heavy", kicker: "April 19 · The Breakup", headline: "Walking home alone in the rain.", body: "After Maya ended it outside the train station, you wrote 900 words just so the quiet in your room wouldn't swallow you.", entry_id: "j_heavy_1", track_id: "1776748883" },
-      { type: "chapter_story", mood_tone: "heavy", kicker: "May · Turning 19", headline: "A birthday only Hannah remembered right.", body: "Turning nineteen weeks after Maya left felt hollow—your sister Hannah showing up with cheap cake was the one bright spot.", track_id: "1256607810" },
-      { type: "chapter_story", mood_tone: "heavy", kicker: "June · The Comparison Trap", headline: "Watching Ethan and old classmates move on.", body: "Half your feed was internships and summer trips while you felt stuck at home refreshing job boards at noon.", track_id: "997914096" },
-      { type: "chapter_story", mood_tone: "heavy", kicker: "July · Running on Empty", headline: "Three nights staring at the ceiling.", body: "You finally told Hannah on July 14 that you weren't fine—and stopping the act was the first real breath you took.", track_id: "1494022968" },
-      { type: "chapter_story", mood_tone: "shift", kicker: "August · Packing Up", headline: "Saying goodbye to Ethan at the bus stop.", body: "Two suitcases, a half-taped box of books, and Ethan dapping you up before you left for a city where nobody knew you.", track_id: "1122782281" },
-      { type: "chapter_story", mood_tone: "shift", kicker: "September · New Campus", headline: "Paths where nobody knew about April.", body: "Nobody in this new city knew who Maya was or how bad spring felt. For the first time, you got to start fresh.", entry_id: "j_turn_1", track_id: "251499791" },
-      { type: "chapter_story", mood_tone: "shift", kicker: "September 18 · 6AM Track", headline: "Coach Miller's 6AM rule.", body: "You dragged yourself onto the track before sunrise with Devon just to prove you could keep one small promise.", track_id: "1657869393" },
-      { type: "chapter_story", mood_tone: "growth", kicker: "October · Building Again", headline: "Four straight nights shipping with Priya.", body: "Over cheap coffee with your lab partner Priya, you finished the project you'd abandoned back in May.", entry_id: "j_grow_1", track_id: "1658650499" },
-      { type: "chapter_story", mood_tone: "growth", kicker: "October · Boundary Check", headline: "You didn't text Maya back at midnight.", body: "When Maya's name lit up your lock screen six months later, you read it, locked your phone, and went back to sleep.", track_id: "1438243871" },
-      { type: "chapter_story", mood_tone: "growth", kicker: "October · Finding Your Crew", headline: "Tuesdays with Sam, Leo, and Devon.", body: "What started as cramming calc with Sam, Leo, and Devon turned into the weekly routine that kept you grounded.", track_id: "1640463908" },
-      { type: "chapter_story", mood_tone: "growth", kicker: "November · Real Confidence", headline: "Pitching in Dr. Kapoor's seminar.", body: "You presented your build in front of forty people—voice shaking for the first thirty seconds, steady by the end.", track_id: "1674217008" },
+      { type: "hook", mood_tone: "neutral", kicker: "Put on your headphones", headline: "Buckle up,\nJustin.", body: "Fifty-four entries. Nineteen years old. Every person, town, and late night that shaped your 2026.", track_id: "1440818666" },
+      { type: "year_overview", mood_tone: "shift", kicker: "2026 Overview", headline: "11,420 words lived.", body: "From driving around with Chloe in January to starting over at uni with Callum, Oliver, and Liam.", track_id: "1146195725" },
+      { type: "chapter_morph", mood_tone: "fond_before", kicker: "January · Before It Broke", headline: "Parked with Chloe in the frost.", body: "Back in January, eating cold chips in your car while Chloe hijacked the aux, you genuinely thought those nights were forever.", date_label: "2026-01-11", entry_id: "j_fond_1", track_id: "635016640" },
+      { type: "chapter_story", mood_tone: "fond_before", kicker: "February · Good Memories", headline: "1:30 AM at the all-night café.", body: "You wrote about how easy it was to laugh with Chloe and Alfie at that corner booth after terrible shifts.", entry_id: "j_fond_2", track_id: "1739659142" },
+      { type: "chapter_story", mood_tone: "fond_before", kicker: "Early March · The High Before", headline: "Mapping out a July coast trip.", body: "Half your notes in early March were playlists and coastal stops you and Chloe swore you'd hit once exams ended.", track_id: "1217977755" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "April · The Crack", headline: "When Chloe's texts turned polite.", body: "For two weeks you kept rereading old threads with Alfie at 2am, trying to guess the exact night Chloe checked out.", track_id: "1806531961" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "April 19 · The Breakup", headline: "Walking home alone in the rain.", body: "After Chloe ended it outside the train station, you wrote 900 words just so the quiet in your room wouldn't swallow you.", entry_id: "j_heavy_1", track_id: "1776748883" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "May · Turning 19", headline: "A birthday only Charlotte remembered right.", body: "Turning nineteen weeks after Chloe left felt hollow—your sister Charlotte turning up with a supermarket cake was the one bright spot.", track_id: "1256607810" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "June · The Comparison Trap", headline: "Watching Alfie and old classmates move on.", body: "Half your feed was summer jobs and interrailing trips while you felt stuck at home refreshing shifts at noon.", track_id: "997914096" },
+      { type: "chapter_story", mood_tone: "heavy", kicker: "July · Running on Empty", headline: "Three nights staring at the ceiling.", body: "You finally told Charlotte on July 14 that you weren't fine—and stopping the act was the first real breath you took.", track_id: "1494022968" },
+      { type: "chapter_story", mood_tone: "shift", kicker: "August · Packing Up", headline: "Saying goodbye to Alfie at the coach stop.", body: "Two suitcases, a half-taped box of books, and Alfie pulling you into a hug before you left for a city where nobody knew you.", track_id: "1122782281" },
+      { type: "chapter_story", mood_tone: "shift", kicker: "September · New Campus", headline: "Paths where nobody knew about April.", body: "Nobody in this new city knew who Chloe was or how bad spring felt. For the first time, you got to start fresh.", entry_id: "j_turn_1", track_id: "251499791" },
+      { type: "chapter_story", mood_tone: "shift", kicker: "September 18 · 6AM Track", headline: "Mr. Davies's 6AM rule.", body: "You dragged yourself onto the running track before sunrise with Liam just to prove you could keep one small promise.", track_id: "1657869393" },
+      { type: "chapter_story", mood_tone: "growth", kicker: "October · Building Again", headline: "Four straight nights shipping with Freya.", body: "Over cheap coffee with your lab partner Freya, you finished the project you'd abandoned back in May.", entry_id: "j_grow_1", track_id: "1658650499" },
+      { type: "chapter_story", mood_tone: "growth", kicker: "October · Boundary Check", headline: "You didn't text Chloe back at midnight.", body: "When Chloe's name lit up your lock screen six months later, you read it, locked your phone, and went back to sleep.", track_id: "1438243871" },
+      { type: "chapter_story", mood_tone: "growth", kicker: "October · Finding Your Crew", headline: "Tuesdays with Callum, Oliver, and Liam.", body: "What started as cramming maths with Callum, Oliver, and Liam turned into the weekly routine that kept you grounded.", track_id: "1640463908" },
+      { type: "chapter_story", mood_tone: "growth", kicker: "November · Real Confidence", headline: "Pitching in Dr. Gallagher's seminar.", body: "You presented your build in front of forty people—voice shaking for the first thirty seconds, steady by the end.", track_id: "1674217008" },
       { type: "top_list", mood_tone: "growth", kicker: "Your 2026 Rotation", headline: "Top 5 tracks that carried you", items: [], track_id: "1146195725" },
-      { type: "chapter_story", mood_tone: "happy", kicker: "November · Pure Joy", headline: "Screaming lyrics next to Sam and Leo.", body: "Zero thoughts about spring—just lungs out in a packed crowd with Sam, Leo, and Priya under neon stage lights.", entry_id: "j_happy_2", track_id: "1022164261" },
-      { type: "chapter_story", mood_tone: "happy", kicker: "November · Spontaneous Drive", headline: "Devon's busted Honda to the coast.", body: "Skipping a Sunday study block with Devon and Sam just to watch the sky turn orange over the water.", entry_id: "j_happy_1", track_id: "1445949267" },
-      { type: "chapter_story", mood_tone: "happy", kicker: "November 28 · Golden Hour", headline: "Sunset on the beach with the whole crew.", body: "You wrote: 'Watching Leo argue about music while Priya and Ethan laughed on FaceTime—I'm not wishing for another month.'", entry_id: "j_happy_3", track_id: "1440892167" },
-      { type: "mosaic_zoom", mood_tone: "happy", kicker: "The Brighter Half", headline: "Proof that life got light again.", body: "Every campus walk, concert night with Sam and Leo, and song that made the second half of 2026 yours.", entry_ids: ["j_happy_2", "j_happy_3", "j_happy_4"], track_id: "1440903307" },
-      { type: "chapter_story", mood_tone: "happy", kicker: "December · Line of the Year", headline: "“I stopped asking why Maya left and started noticing who showed up.”", body: "Written after dinner with Hannah and Ethan—finally at peace with being 19 and unfinished.", track_id: "1146195725" },
+      { type: "chapter_story", mood_tone: "happy", kicker: "November · Pure Joy", headline: "Screaming lyrics next to Callum and Oliver.", body: "Zero thoughts about spring—just lungs out in a packed crowd with Callum, Oliver, and Freya under stage lights.", entry_id: "j_happy_2", track_id: "1022164261" },
+      { type: "chapter_story", mood_tone: "happy", kicker: "November · Spontaneous Drive", headline: "Liam's battered Corsa to Cornwall.", body: "Skipping a Sunday study block with Liam and Callum just to watch the sky turn orange over the Atlantic.", entry_id: "j_happy_1", track_id: "1445949267" },
+      { type: "chapter_story", mood_tone: "happy", kicker: "November 28 · Golden Hour", headline: "Sunset on the cliffs with the whole crew.", body: "You wrote: 'Watching Oliver argue about music while Freya and Alfie laughed on FaceTime—I'm not wishing for another month.'", entry_id: "j_happy_3", track_id: "1440892167" },
+      { type: "mosaic_zoom", mood_tone: "happy", kicker: "The Brighter Half", headline: "Proof that life got light again.", body: "Every campus walk, cliffside drive with Callum and Oliver, and song that made the second half of 2026 yours.", entry_ids: ["j_happy_1", "j_happy_2", "j_happy_3"], track_id: "1440903307" },
+      { type: "chapter_story", mood_tone: "happy", kicker: "December · Line of the Year", headline: "“I stopped asking why Chloe left and started noticing who showed up.”", body: "Written after Sunday roast with Charlotte and Alfie—finally at peace with being 19 and unfinished.", track_id: "1146195725" },
       { type: "toast_2027", mood_tone: "happy", kicker: "AurAchieve Wrapped 2026", headline: "Here's to 2027.", body: "Write On.", track_id: TINA_TURNER_THE_BEST.trackId },
       {
         type: "closing_reflection",
@@ -103,12 +102,12 @@ const DEMO_DATA = {
         headline: "Simply the best ahead.",
         body: "Nineteen wasn't supposed to be neat—it showed you who stays.",
         traits: [
-          "The good nights with Maya before April were still real.",
-          "People like Hannah and Ethan carry you further than pride ever will.",
-          "New cities give you space to meet your Sam, Leo, and Devon.",
+          "The good nights with Chloe before April were still real.",
+          "People like Charlotte and Alfie carry you further than pride ever will.",
+          "New cities give you space to meet your Callum, Oliver, and Liam.",
           "Keeping promises at 6AM beats waiting to feel motivated.",
         ],
-        track_id: "1440903307",
+        track_id: TINA_TURNER_THE_BEST.trackId,
       },
     ],
   },
@@ -477,8 +476,9 @@ function goSlide(target) {
 function getSongsList() {
   const top = state.data?.stats?.topSongs || [];
   const all = state.data?.stats?.allSavedSongs || [];
+  const first = state.data?.stats?.firstSong ? [state.data.stats.firstSong] : [];
   const merged = [TINA_TURNER_THE_BEST];
-  for (const s of [...top, ...all]) {
+  for (const s of [...top, ...all, ...first]) {
     if (s && s.trackId !== TINA_TURNER_THE_BEST.trackId && !merged.some((x) => x.trackId === s.trackId)) {
       merged.push(s);
     }
@@ -489,22 +489,72 @@ function getSongsList() {
 function assignUniqueSlideTracks(slidesList) {
   const pool = getSongsList().filter((s) => s.previewUrl && s.trackId !== TINA_TURNER_THE_BEST.trackId).map((s) => s.trackId);
   if (pool.length <= 1) return;
-  const used = new Set();
-  let prev = "";
+
+  const entrySongs = state.data?.stats?.entrySongs || {};
+  const poolSet = new Set(pool);
+  const usageCount = new Map(pool.map((id) => [id, 0]));
+  const bumpUse = (id) => usageCount.set(id, (usageCount.get(id) || 0) + 1);
+  const locked = new Array(slidesList.length).fill(false);
+
+  // Pass 1: Lock entry-backed slides to their own entry's song(s) before general slides pick tracks
   for (let i = 0; i < slidesList.length; i += 1) {
     const slide = slidesList[i];
-    if (slide.type === "toast_2027") {
+    if (slide.type === "toast_2027" || slide.type === "closing_reflection") {
       slide.track_id = TINA_TURNER_THE_BEST.trackId;
+      locked[i] = true;
       continue;
     }
-    if (slide.track_id && pool.includes(slide.track_id) && slide.track_id !== prev && (!used.has(slide.track_id) || used.size >= pool.length)) {
-      used.add(slide.track_id);
-      prev = slide.track_id;
+
+    const eids = [slide.entry_id, ...(Array.isArray(slide.entry_ids) ? slide.entry_ids : [])].filter(Boolean);
+    const entryCandidates = [];
+    for (const eid of eids) {
+      for (const tid of entrySongs[eid] || []) {
+        if (poolSet.has(tid) && !entryCandidates.includes(tid)) entryCandidates.push(tid);
+      }
+    }
+
+    if (entryCandidates.length > 0) {
+      const keepExisting = slide.track_id && entryCandidates.includes(slide.track_id)
+        && ((usageCount.get(slide.track_id) || 0) === 0 || entryCandidates.every((c) => (usageCount.get(c) || 0) > 0));
+      const chosen = keepExisting
+        ? slide.track_id
+        : (entryCandidates.find((c) => (usageCount.get(c) || 0) === 0) || entryCandidates[0]);
+      slide.track_id = chosen;
+      bumpUse(chosen);
+      locked[i] = true;
+    } else if (eids.length > 0 && slide.track_id && poolSet.has(slide.track_id) && (usageCount.get(slide.track_id) || 0) === 0) {
+      bumpUse(slide.track_id);
+      locked[i] = true;
+    }
+  }
+
+  // Pass 2: Assign remaining slides balancing usage and avoiding adjacent repeats
+  for (let i = 0; i < slidesList.length; i += 1) {
+    if (locked[i]) continue;
+    const slide = slidesList[i];
+    const prev = i > 0 ? slidesList[i - 1].track_id : "";
+    const nextLocked = i + 1 < slidesList.length && locked[i + 1] ? slidesList[i + 1].track_id : "";
+    const distinctNeighbor = (id) => id !== prev && id !== nextLocked;
+    const req = slide.track_id;
+
+    if (req && poolSet.has(req) && distinctNeighbor(req) && (usageCount.get(req) || 0) === 0) {
+      bumpUse(req);
     } else {
-      const next = pool.find((id) => !used.has(id) && id !== prev) || pool.find((id) => id !== prev) || pool[0];
+      const next = [...pool]
+        .filter((id) => distinctNeighbor(id))
+        .sort((a, b) => {
+          const diff = (usageCount.get(a) || 0) - (usageCount.get(b) || 0);
+          if (diff !== 0) return diff;
+          if (req) {
+            if (a === req && b !== req) return -1;
+            if (b === req && a !== req) return 1;
+          }
+          return 0;
+        })[0]
+        || pool.find((id) => id !== prev)
+        || pool[0];
       slide.track_id = next;
-      used.add(next);
-      prev = next;
+      bumpUse(next);
     }
   }
 }
@@ -556,43 +606,74 @@ function assignCappedSlideMedia(slidesList, mediaFiles) {
   });
 }
 
-function playSongById(trackId) {
+function clearSlideTimers() {
+  clearTimeout(state.settleTimer);
+  clearTimeout(state._autoAdvanceTimer);
+  cancelAnimationFrame(state._fallbackRaf);
+  const audioEl = document.getElementById("bg-audio");
+  if (audioEl) {
+    audioEl.ontimeupdate = null;
+    audioEl.onended = null;
+  }
+}
+
+function playSongById(trackId, { shouldLoop = false, onEnded } = {}) {
   const audioEl = document.getElementById("bg-audio");
   const pillText = document.getElementById("track-pill-text");
   const eq = document.getElementById("eq-bars");
+  const fill = document.getElementById("razor-progress-fill");
+  const track = document.querySelector(".razor-progress-track");
   const songs = getSongsList();
   const song = songs.find((s) => s.trackId === trackId) || songs[0];
+
+  audioEl.loop = Boolean(shouldLoop);
+  track.classList.remove("faded");
 
   if (!song) {
     pillText.textContent = "AurAchieve · 2026";
     eq.classList.remove("playing");
-    return;
+    return false;
   }
 
   pillText.textContent = `${song.trackName} • ${song.artistName}`;
   const src = state.audioBlobUrls.get(song.trackId) || song.previewUrl;
-  if (src) {
-    eq.classList.add("playing");
-    if (state.currentTrackId !== song.trackId) {
-      state.currentTrackId = song.trackId;
-      audioEl.src = src;
-      audioEl.muted = state.muted;
-      const startSec = Number(song.peakStartSec) || 0;
-      if (startSec > 0) {
-        const applySeek = () => {
-          if (Number.isFinite(audioEl.duration) && audioEl.duration > startSec + 5) {
-            try { audioEl.currentTime = startSec; } catch {}
-          }
-        };
-        if (audioEl.readyState >= 1) applySeek();
-        else audioEl.addEventListener("loadedmetadata", applySeek, { once: true });
-      }
-      // Call play() synchronously inside the user gesture so mobile Safari/Chrome never block it
-      audioEl.play().catch(() => {});
-    }
-  } else {
+  if (!src) {
     eq.classList.remove("playing");
+    return false;
   }
+
+  eq.classList.add("playing");
+  audioEl.ontimeupdate = () => {
+    if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+      const pct = Math.min(100, (audioEl.currentTime / audioEl.duration) * 100);
+      fill.style.transition = "width 0.2s linear";
+      fill.style.width = `${pct}%`;
+    }
+  };
+  audioEl.onended = () => {
+    fill.style.width = "100%";
+    if (typeof onEnded === "function") onEnded();
+  };
+
+  if (state.currentTrackId !== song.trackId) {
+    state.currentTrackId = song.trackId;
+    fill.style.transition = "none";
+    fill.style.width = "0%";
+    audioEl.src = src;
+    audioEl.muted = state.muted;
+    const startSec = Number(song.peakStartSec) || 0;
+    if (startSec > 0) {
+      const applySeek = () => {
+        if (Number.isFinite(audioEl.duration) && audioEl.duration > startSec + 5) {
+          try { audioEl.currentTime = startSec; } catch {}
+        }
+      };
+      if (audioEl.readyState >= 1) applySeek();
+      else audioEl.addEventListener("loadedmetadata", applySeek, { once: true });
+    }
+    audioEl.play().catch(() => {});
+  }
+  return true;
 }
 
 function renderMediaTag(item, cls = "") {
@@ -605,33 +686,46 @@ function renderMediaTag(item, cls = "") {
   return `<img class="${cls}" src="${esc(url)}" alt="2026 memory" />`;
 }
 
-function runEntranceProgress(durationMs = 1350) {
+function runEntranceProgress(settleMs = 1350, fallbackAdvanceMs = 0, onAdvance = null) {
   const bottomChrome = document.getElementById("bottom-chrome");
-  const track = document.querySelector(".razor-progress-track");
   const fill = document.getElementById("razor-progress-fill");
+  const track = document.querySelector(".razor-progress-track");
 
   clearTimeout(state.settleTimer);
   bottomChrome.setAttribute("data-settled", "false");
   track.classList.remove("faded");
-  fill.style.transition = "none";
-  fill.style.width = "0%";
-  void fill.offsetWidth;
-  fill.style.transition = `width ${durationMs}ms linear`;
-  fill.style.width = "100%";
 
   state.settleTimer = setTimeout(() => {
-    track.classList.add("faded");
     bottomChrome.setAttribute("data-settled", "true");
-  }, durationMs);
+  }, settleMs);
+
+  if (fallbackAdvanceMs > 0 && typeof onAdvance === "function") {
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / fallbackAdvanceMs);
+      fill.style.transition = "none";
+      fill.style.width = `${p * 100}%`;
+      if (p < 1) {
+        state._fallbackRaf = requestAnimationFrame(tick);
+      } else {
+        onAdvance();
+      }
+    };
+    state._fallbackRaf = requestAnimationFrame(tick);
+  }
 }
 
 function renderSlide() {
+  clearSlideTimers();
   const stats = state.data.stats;
   const idx = state.slideIndex;
   const total = state.slidesList.length;
   const slide = state.slidesList[idx];
 
-  document.getElementById("app").setAttribute("data-slide", String(idx % SLIDE_PALETTES.length));
+  document.getElementById("app").setAttribute(
+    "data-slide",
+    slide.type === "toast_2027" ? "toast" : String(idx % SLIDE_PALETTES.length),
+  );
   document.getElementById("back-btn").disabled = idx === 0;
   document.getElementById("next-btn").hidden = idx === total - 1;
 
@@ -786,15 +880,10 @@ function renderSlide() {
     }
     runEntranceProgress(1600);
   } else if (slide.type === "toast_2027") {
-    // Second-to-last slide: Tina Turner "The Best" from 2:07 over shifting iridescent color gradients
+    // Second-to-last slide: Tina Turner "The Best" from 2:07, no box/rectangle, waits 3s after final phrase then advances
     const name = stats.firstName || "friend";
     stage.innerHTML = `
       <div class="toast-2027-stage">
-        <div class="toast-backdrop" aria-hidden="true">
-          <div class="toast-gradient-orb o1"></div>
-          <div class="toast-gradient-orb o2"></div>
-          <div class="toast-gradient-orb o3"></div>
-        </div>
         <div class="toast-phrase p1">${esc(slide.headline || "Here's to 2027.")}</div>
         <div class="toast-phrase p2">${esc(slide.body || "Write On.")}</div>
         <div class="toast-phrase p3">
@@ -802,9 +891,11 @@ function renderSlide() {
           <span class="toast-brand-sub">AurAchieve Wrapped 2026</span>
         </div>
       </div>`;
-    runEntranceProgress(5200);
+    runEntranceProgress(5200, 8200, () => goSlide(idx + 1));
+    playSongById(TINA_TURNER_THE_BEST.trackId, { shouldLoop: false });
+    return;
   } else {
-    // Final slide: What 2026 Taught You
+    // Final slide: What 2026 Taught You (continues Tina Turner "The Best")
     const lessons = Array.isArray(slide.traits) ? slide.traits.slice(0, 4) : [];
     stage.innerHTML = `
       <div class="archetype-wrap">
@@ -815,13 +906,19 @@ function renderSlide() {
           <div class="lessons-list">
             ${lessons.map((l, i) => `<div class="lesson-item"><span class="lesson-num">0${i + 1}</span><span>${esc(l)}</span></div>`).join("")}
           </div>` : ""}
-        <button id="pin-aura-btn" type="button" class="pin-btn">Pin to My Aura Page</button>
       </div>`;
-    document.getElementById("pin-aura-btn")?.addEventListener("click", pinToAuraPage);
     runEntranceProgress(1400);
+    playSongById(TINA_TURNER_THE_BEST.trackId, { shouldLoop: true });
+    return;
   }
 
-  playSongById(slide.type === "toast_2027" ? TINA_TURNER_THE_BEST.trackId : trackId);
+  const hasAudio = playSongById(trackId, {
+    shouldLoop: false,
+    onEnded: () => goSlide(idx + 1),
+  });
+  if (!hasAudio) {
+    state._autoAdvanceTimer = setTimeout(() => goSlide(idx + 1), 7000);
+  }
 }
 
 function animateOdometer(targetDate, labelText) {
@@ -871,24 +968,6 @@ function animateTallyCounter(target) {
     if (p < 1) requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
-}
-
-async function pinToAuraPage() {
-  if (!state.signedParams) {
-    showToast("Open from your Wrapped email link to pin directly.");
-    return;
-  }
-  try {
-    const res = await fetch("/api/pin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(state.signedParams),
-    });
-    const data = await res.json();
-    showToast(res.ok ? "Pinned to your Aura Page!" : (data.error || "Could not pin."));
-  } catch {
-    showToast("Failed to reach Aura Page endpoint.");
-  }
 }
 
 async function shareCurrentStory() {

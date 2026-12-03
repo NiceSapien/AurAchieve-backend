@@ -46,8 +46,9 @@ FOLLOW THESE RULES WITH EXTREME STRICTNESS:
    - Purely Happier Memories (Unrelated to Sad Ones): Placed toward the end — dedicated "chapter_story" slides for genuinely bright moments unrelated to earlier heavy chapters, plus one "mosaic_zoom" slide showcasing purely happy memories & album covers.
    - Final Slide ("closing_reflection"): Warm closing summary, one uplifting authentic quote from a positive entry, and 3–4 concrete lessons learned ("stuff to learn from 2026") in the traits/lessons array. (Keep each lesson/trait crisp, max 65 chars.)
 6. MEDIA & SOUNDTRACK RULES:
-   - Only reference an entry_id on a slide when that slide directly tells that entry's story, and never assign the same entry_id to more than 2 slides. Leave entry_id as "" when no matching media exists.
-   - Assign a DIFFERENT saved iTunes track_id to each story slide matching that slide's emotional tone (melancholic/reflective for heavy chapters, uplifting for happy chapters). Only repeat a track_id if there are fewer distinct saved tracks than slides. Use "" if 0 tracks exist.`;
+   - Only reference an entry_id on a slide when that slide directly tells that entry's story, and never assign the same entry_id to more than 2 slides. When telling the story of a specific entry (or group of entries) that has attached song(s), reference its entry_id/entry_ids (leave entry_id as "" only when no specific entry applies).
+   - STRICT SONG-TO-ENTRY BINDING: Whenever a slide tells the story of specific journal entries that have attached saved song(s), you MUST use the exact track_id from THOSE entries (for example, if breakup entries had "About You", that breakup slide MUST use "About You"'s track_id—never swap it for a song from an unrelated happy entry, and never steal a breakup entry's song for an unrelated slide).
+   - Only choose from other mood-matched saved iTunes tracks when a slide's entries have no attached song. Use "" if 0 tracks exist.`;
 
 const WRAPPED_RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -430,9 +431,34 @@ const TINA_TURNER_THE_BEST = {
   peakStartSec: 127,
 };
 
-// Normalize 5..25 dynamic slides, insert the "Here's to 2027 / Write On." slide as second-to-last
-// playing Tina Turner's "The Best", and assign distinct songs across all remaining slides
-const normalizeDynamicWrapped = (rawOutput, allSavedSongs, stats) => {
+const HEAVY_MOOD_RE = /\b(sad|heartbreak|broken|cry|depress|lonely|loneliness|grief|anxious|anxiety|stress|angry|hurt|empty|tired|overwhelm|heavy|down|pain|loss|bad|terrible|worst|numb|miss)\b/i;
+const HAPPY_MOOD_RE = /\b(happy|joy|joyful|excited|grateful|gratitude|blessed|peace|calm|proud|love|loved|good|great|best|amazing|confident|hopeful|win|fun|laugh|smile)\b/i;
+const WARM_MOMENT_RE = /\b(family|mom|mum|mother|dad|father|sister|brother|sibling|friend|friends|crew|dinner|roast|birthday|trip|holiday|vacation|concert|celebrat|laugh|home|beach|sun|together|wedding|graduat)\b/i;
+
+const scoreTrackMoodFit = (songMeta, moodTone) => {
+  const moods = songMeta?.moods || [];
+  if (moods.length === 0) return 0;
+  const joined = moods.join(" ");
+  const hasHeavy = HEAVY_MOOD_RE.test(joined);
+  const hasHappy = HAPPY_MOOD_RE.test(joined);
+  if (moodTone === "heavy" || moodTone === "fond_before") {
+    if (hasHeavy && !hasHappy) return 3;
+    if (hasHeavy) return 2;
+    if (hasHappy) return -2;
+    return 0;
+  }
+  if (moodTone === "happy" || moodTone === "growth") {
+    if (hasHappy && !hasHeavy) return 3;
+    if (hasHappy) return 2;
+    if (hasHeavy) return -2;
+    return 0;
+  }
+  return 0;
+};
+
+// Normalize 5..25 dynamic slides, bind entry-owned songs FIRST so non-entry slides never steal them,
+// insert the "Here's to 2027 / Write On." slide as second-to-last, and continue Tina Turner on the finale.
+const normalizeDynamicWrapped = (rawOutput, allSavedSongs, stats, entryTrackMap = new Map()) => {
   let slides = Array.isArray(rawOutput?.slides)
     ? rawOutput.slides.filter((s) => s && s.type !== "vibe_quiz" && s.type !== "toast_2027")
     : [];
@@ -485,32 +511,105 @@ const normalizeDynamicWrapped = (rawOutput, allSavedSongs, stats) => {
     });
   }
 
-  // Assign distinct saved songs across story slides + final closing slide
+  // Two-pass track assignment:
+  // Pass 1: Lock slides bound to specific entries to THAT entry's own song(s) first,
+  // preventing earlier slides from stealing signature chapter tracks (e.g. breakup songs).
   const validPool = allSavedSongs.filter((s) => s.previewUrl).map((s) => s.trackId);
   const fallbackPool = allSavedSongs.map((s) => s.trackId);
   const pool = validPool.length ? validPool : fallbackPool;
-  const storyAndClosing = [...slides, closingSlide];
+  const poolSet = new Set(pool);
+  const songMetaById = new Map(allSavedSongs.map((s) => [s.trackId, s]));
 
   if (pool.length > 0) {
-    const used = new Set();
-    let prevTrack = "";
-    for (const s of storyAndClosing) {
+    const usageCount = new Map(pool.map((id) => [id, 0]));
+    const bumpUse = (id) => usageCount.set(id, (usageCount.get(id) || 0) + 1);
+    const locked = new Array(slides.length).fill(false);
+
+    const getEntryCandidates = (slide) => {
+      const eids = [];
+      if (slide.entry_id) eids.push(slide.entry_id);
+      if (Array.isArray(slide.entry_ids)) {
+        for (const eid of slide.entry_ids) {
+          if (eid && !eids.includes(eid)) eids.push(eid);
+        }
+      }
+      const seenIds = new Set();
+      const ids = [];
+      for (const eid of eids) {
+        for (const t of entryTrackMap.get(eid) || []) {
+          const tid = typeof t === "string" ? t : t.trackId;
+          if (tid && poolSet.has(tid) && !seenIds.has(tid)) {
+            seenIds.add(tid);
+            ids.push(tid);
+          }
+        }
+      }
+      // Rank candidates matching the slide's emotional tone first (so mixed entry_ids prefer happy over heavy on a happy slide)
+      return ids.sort((a, b) => scoreTrackMoodFit(songMetaById.get(b), slide.mood_tone) - scoreTrackMoodFit(songMetaById.get(a), slide.mood_tone));
+    };
+
+    for (let i = 0; i < slides.length; i += 1) {
+      const s = slides[i];
+      const candidates = getEntryCandidates(s);
+      if (candidates.length === 0) continue;
       const req = s.track_id;
-      if (req && pool.includes(req) && req !== prevTrack && (!used.has(req) || used.size >= pool.length)) {
-        used.add(req);
-        prevTrack = req;
+      const bestReqOk = req && candidates.includes(req)
+        && ((usageCount.get(req) || 0) === 0 || candidates.every((c) => (usageCount.get(c) || 0) > 0))
+        && scoreTrackMoodFit(songMetaById.get(req), s.mood_tone) >= 0;
+      const chosen = bestReqOk
+        ? req
+        : (candidates.find((c) => (usageCount.get(c) || 0) === 0) || candidates[0]);
+      s.track_id = chosen;
+      bumpUse(chosen);
+      locked[i] = true;
+    }
+
+    // Pass 2: Assign remaining slides without entry-attached tracks using mood affinity, balanced usage, and neighbor uniqueness
+    for (let i = 0; i < slides.length; i += 1) {
+      if (locked[i]) continue;
+      const s = slides[i];
+      const prevTrack = i > 0 ? slides[i - 1].track_id : "";
+      const nextTrack = i + 1 < slides.length && locked[i + 1] ? slides[i + 1].track_id : "";
+      const req = s.track_id;
+      const isDistinctNeighbor = (id) => id !== prevTrack && id !== nextTrack;
+      const reqFitsMood = scoreTrackMoodFit(songMetaById.get(req), s.mood_tone) >= 0;
+
+      if (req && poolSet.has(req) && (usageCount.get(req) || 0) === 0 && isDistinctNeighbor(req) && reqFitsMood) {
+        bumpUse(req);
         continue;
       }
-      const nextUnused = pool.find((id) => !used.has(id) && id !== prevTrack)
+
+      const rankCandidates = (requireNoNeighborRepeat, requireMood) =>
+        [...pool]
+          .filter((id) =>
+            (!requireNoNeighborRepeat || isDistinctNeighbor(id))
+            && (!requireMood || scoreTrackMoodFit(songMetaById.get(id), s.mood_tone) >= 0)
+          )
+          .sort((a, b) => {
+            const countDiff = (usageCount.get(a) || 0) - (usageCount.get(b) || 0);
+            if (countDiff !== 0) return countDiff;
+            const moodDiff = scoreTrackMoodFit(songMetaById.get(b), s.mood_tone) - scoreTrackMoodFit(songMetaById.get(a), s.mood_tone);
+            if (moodDiff !== 0) return moodDiff;
+            if (req) {
+              if (a === req && b !== req) return -1;
+              if (b === req && a !== req) return 1;
+            }
+            return 0;
+          })[0];
+
+      const picked = rankCandidates(true, true)
+        || rankCandidates(true, false)
+        || rankCandidates(false, true)
+        || rankCandidates(false, false)
         || pool.find((id) => id !== prevTrack)
         || pool[0];
-      s.track_id = nextUnused;
-      used.add(nextUnused);
-      prevTrack = nextUnused;
+
+      s.track_id = picked;
+      bumpUse(picked);
     }
   }
 
-  // Second-to-last slide ("Write On.") plays Tina Turner's "The Best"
+  // Second-to-last slide ("Write On.") and final lessons slide both play Tina Turner's "The Best"
   const toast2027Slide = {
     type: "toast_2027",
     mood_tone: "happy",
@@ -521,6 +620,7 @@ const normalizeDynamicWrapped = (rawOutput, allSavedSongs, stats) => {
   };
 
   closingSlide.kicker = closingSlide.kicker || "What 2026 Taught You";
+  closingSlide.track_id = TINA_TURNER_THE_BEST.trackId;
 
   const finalSlides = [...slides, toast2027Slide, closingSlide].slice(0, MAX_SLIDES);
 
@@ -628,57 +728,164 @@ const callVertexGemini = async (env, stats, anonymousEntries) => {
 const escapeHtml = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const buildWrappedEmailHtml = (firstName, overviewTeaser, topSong, directUrl) => {
-  const songRow = topSong
-    ? `<tr>
-        <td style="padding:20px 0;border-top:1px solid #262626;border-bottom:1px solid #262626;">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-            <tr>
-              ${topSong.artworkUrl ? `<td width="68" valign="middle"><img src="${escapeHtml(topSong.artworkUrl)}" alt="Album cover" width="56" height="56" style="display:block;border-radius:10px;" /></td>` : ""}
-              <td valign="middle">
-                <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#a3a3a3;font-weight:700;">#1 2026 Soundtrack</div>
-                <div style="font-size:18px;font-weight:800;color:#ffffff;margin-top:3px;">${escapeHtml(topSong.trackName)}</div>
-                <div style="font-size:13px;color:#b3b3b3;margin-top:2px;">${escapeHtml(topSong.artistName)}</div>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>`
-    : "";
+const selectEmailHappyPhotos = (selectedMedia, entryInfoMap, slideList, baseUrl, userId, token) => {
+  const slideByEntryId = new Map();
+  const heavyEntryIds = new Set();
+
+  for (const slide of slideList) {
+    const eids = [slide.entry_id, ...(Array.isArray(slide.entry_ids) ? slide.entry_ids : [])].filter(Boolean);
+    for (const eid of eids) {
+      if (slide.mood_tone === "heavy") heavyEntryIds.add(eid);
+      if (!slideByEntryId.has(eid) || slide.mood_tone === "happy" || slide.type === "mosaic_zoom") {
+        slideByEntryId.set(eid, slide);
+      }
+    }
+  }
+
+  const ranked = [];
+  const seenFiles = new Set();
+  for (const m of selectedMedia) {
+    if (!m || m.kind !== "image" || !m.fileId || seenFiles.has(m.fileId)) continue;
+    // Skip HEIC because major webmail/mobile email clients do not render HEIC inline
+    if (/\.heic$/i.test(m.fileId)) continue;
+    if (m.role === "heavy" || heavyEntryIds.has(m.entryId)) continue;
+
+    const entry = entryInfoMap.get(m.entryId);
+    if (entry && HEAVY_MOOD_RE.test(entry.mood || "")) continue;
+
+    const slide = slideByEntryId.get(m.entryId);
+    let score = 1;
+    if (slide?.mood_tone === "happy" || slide?.type === "mosaic_zoom") score += 10;
+    else if (slide?.mood_tone === "growth" || slide?.mood_tone === "shift" || slide?.mood_tone === "fond_before") score += 4;
+    if (entry && HAPPY_MOOD_RE.test(entry.mood || "")) score += 6;
+    if (entry && WARM_MOMENT_RE.test(`${entry.title || ""} ${entry.text || ""} ${entry.tag || ""}`)) score += 5;
+
+    seenFiles.add(m.fileId);
+    const caption = slide?.mood_tone === "happy" && slide?.headline
+      ? slide.headline
+      : (entry?.title || "A bright moment from 2026");
+
+    ranked.push({
+      fileId: m.fileId,
+      caption,
+      score,
+      url: `${baseUrl}/api/media?u=${encodeURIComponent(userId)}&t=${encodeURIComponent(token)}&f=${encodeURIComponent(m.fileId)}`,
+    });
+  }
+
+  return ranked.sort((a, b) => b.score - a.score).slice(0, 3);
+};
+
+const renderEmailPhotoSection = (photos) => {
+  if (!Array.isArray(photos) || photos.length === 0) return "";
+  const captionText = photos[0]?.caption ? escapeHtml(photos[0].caption) : "Moments worth keeping from 2026";
+
+  let gridHtml = "";
+  if (photos.length === 1) {
+    gridHtml = `<img src="${escapeHtml(photos[0].url)}" alt="2026 memory" width="464" style="display:block;width:100%;max-height:280px;height:auto;object-fit:cover;border-radius:16px;border:1px solid rgba(255,255,255,0.14);" />`;
+  } else if (photos.length === 2) {
+    gridHtml = `
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+        <tr>
+          <td width="49%" valign="top" style="padding-right:5px;">
+            <img src="${escapeHtml(photos[0].url)}" alt="2026 memory" width="224" height="190" style="display:block;width:100%;height:190px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,0.14);" />
+          </td>
+          <td width="49%" valign="top" style="padding-left:5px;">
+            <img src="${escapeHtml(photos[1].url)}" alt="2026 memory" width="224" height="190" style="display:block;width:100%;height:190px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,0.14);" />
+          </td>
+        </tr>
+      </table>`;
+  } else {
+    gridHtml = `
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+        <tr>
+          <td colspan="2" style="padding-bottom:8px;">
+            <img src="${escapeHtml(photos[0].url)}" alt="2026 memory" width="464" height="220" style="display:block;width:100%;height:220px;object-fit:cover;border-radius:16px;border:1px solid rgba(255,255,255,0.14);" />
+          </td>
+        </tr>
+        <tr>
+          <td width="49%" valign="top" style="padding-right:4px;">
+            <img src="${escapeHtml(photos[1].url)}" alt="2026 memory" width="224" height="156" style="display:block;width:100%;height:156px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,0.14);" />
+          </td>
+          <td width="49%" valign="top" style="padding-left:4px;">
+            <img src="${escapeHtml(photos[2].url)}" alt="2026 memory" width="224" height="156" style="display:block;width:100%;height:156px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,0.14);" />
+          </td>
+        </tr>
+      </table>`;
+  }
+
+  return `
+    <tr>
+      <td style="padding:22px 0 6px;">
+        <div style="font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#9a9a9a;font-weight:700;margin-bottom:10px;">Brighter Moments Caught on Camera</div>
+        ${gridHtml}
+        <div style="margin-top:10px;font-size:13px;line-height:1.4;color:#cfcfcf;font-weight:500;">${captionText}</div>
+      </td>
+    </tr>`;
+};
+
+const buildWrappedEmailHtml = (firstName, overviewTeaser, emailPhotos, stats, slideCount, directUrl) => {
+  const photosRow = renderEmailPhotoSection(emailPhotos);
+  const entryCount = Number(stats?.totalJournalEntries || 0);
+  const wordsCount = Number(stats?.totalWordsWritten || 0).toLocaleString();
+  const chaptersCount = Number(slideCount || 0);
 
   return `<!DOCTYPE html>
 <html>
-<body style="margin:0;padding:0;background:#141414;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f5f5;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#141414;padding:36px 16px;">
+<head>
+  <meta name="color-scheme" content="dark" />
+  <meta name="supported-color-schemes" content="dark" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Syne:wght@800&display=swap" rel="stylesheet" />
+</head>
+<body style="margin:0;padding:0;background:#0e0e0e;font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f3f3f3;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#0e0e0e;padding:28px 14px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#141414;border:1px solid #262626;border-radius:24px;overflow:hidden;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#141414;background-image:radial-gradient(ellipse 85% 32% at 50% 0%,rgba(91,91,255,0.48) 0%,rgba(200,255,77,0.20) 38%,rgba(20,20,20,0) 75%),radial-gradient(ellipse 85% 30% at 50% 100%,rgba(255,63,164,0.34) 0%,rgba(255,209,102,0.16) 42%,rgba(20,20,20,0) 76%);border:1px solid rgba(255,255,255,0.12);border-radius:26px;overflow:hidden;">
           <tr>
-            <td style="height:6px;background:linear-gradient(90deg,#6366f1,#c8ff4d,#ff7a59);"></td>
-          </tr>
-          <tr>
-            <td style="padding:36px 28px 32px;">
-              <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#a3a3a3;font-weight:700;">AurAchieve Wrapped · 2026</div>
-              <h1 style="margin:12px 0 10px;font-size:32px;line-height:1.1;letter-spacing:-0.03em;font-weight:900;color:#ffffff;">Buckle up, ${escapeHtml(firstName || "friend")}.</h1>
-              <p style="margin:0 0 28px;font-size:15px;line-height:1.6;color:#b8b8b8;">
-                From the nights that tested you to the days things shifted—your 2026 story, photos, videos, and soundtrack are ready.
+            <td style="padding:30px 28px 28px;">
+              <div style="text-align:center;margin-bottom:26px;">
+                <span style="display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#f3f3f3;font-weight:700;">
+                  <span style="color:#c8ff4d;">&#9679;</span>&nbsp;&nbsp;Put on your headphones &middot; Wrapped 2026
+                </span>
+              </div>
+
+              <div style="font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#9a9a9a;font-weight:700;">AurAchieve Wrapped &middot; 2026</div>
+              <h1 style="margin:10px 0 12px;font-family:'Syne','Space Grotesk',-apple-system,BlinkMacSystemFont,sans-serif;font-size:38px;line-height:1.02;letter-spacing:-0.03em;font-weight:800;color:#ffffff;">
+                Buckle up,<br/>${escapeHtml(firstName || "friend")}.
+              </h1>
+              <p style="margin:0 0 22px;font-size:15px;line-height:1.55;color:#d6d6d6;">
+                Every chapter, late night, song, and frame that carried you through 2026 is ready in full screen.
               </p>
+
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 <tr>
-                  <td style="padding:20px 0;border-top:1px solid #262626;">
-                    <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#a3a3a3;font-weight:700;">Your 2026 Chapter Arc</div>
-                    <div style="font-size:22px;line-height:1.2;letter-spacing:-0.02em;font-weight:800;color:#c8ff4d;margin-top:6px;">${escapeHtml(overviewTeaser)}</div>
+                  <td style="padding:18px 18px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);border-radius:18px;">
+                    <div style="font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#9a9a9a;font-weight:700;">Your 2026 Arc</div>
+                    <div style="margin-top:6px;font-family:'Syne','Space Grotesk',sans-serif;font-size:21px;line-height:1.22;letter-spacing:-0.02em;font-weight:800;color:#c8ff4d;">
+                      ${escapeHtml(overviewTeaser)}
+                    </div>
+                    <div style="margin-top:12px;font-size:12px;color:#b8b8b8;font-weight:600;letter-spacing:0.02em;">
+                      ${entryCount} entries &nbsp;&middot;&nbsp; ${wordsCount} words lived &nbsp;&middot;&nbsp; ${chaptersCount} chapters
+                    </div>
                   </td>
                 </tr>
-                ${songRow}
+                ${photosRow}
               </table>
-              <div style="margin-top:30px;text-align:center;">
-                <a href="${escapeHtml(directUrl)}" style="display:inline-block;padding:15px 32px;border-radius:999px;background:#ffffff;color:#141414;font-weight:800;font-size:14px;letter-spacing:0.01em;text-decoration:none;">
+
+              <div style="margin-top:26px;text-align:center;">
+                <a href="${escapeHtml(directUrl)}" style="display:inline-block;padding:15px 32px;border-radius:999px;background:#ffffff;color:#141414;font-weight:800;font-size:14px;letter-spacing:0.01em;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,0.45);">
                   Open My 2026 Wrapped &rarr;
                 </a>
               </div>
-              <p style="margin:26px 0 0;font-size:12px;color:#737373;text-align:center;">
-                Private link generated exclusively for your AurAchieve account.
+
+              <div style="margin:26px auto 12px;max-width:160px;height:2px;background:rgba(255,255,255,0.16);border-radius:99px;overflow:hidden;">
+                <div style="width:62%;height:2px;background:#c8ff4d;"></div>
+              </div>
+
+              <p style="margin:0;font-size:11px;color:#8a8a8a;text-align:center;">
+                Private pass generated exclusively for your AurAchieve account.
               </p>
             </td>
           </tr>
@@ -761,6 +968,8 @@ const processUser = async (appwrite, env, profile, dryRun) => {
   const entryIsoDates = [];
   const anonymousEntries = [];
   const entryMediaMap = new Map();
+  const entryTrackMap = new Map();
+  const entryInfoMap = new Map();
   let totalWordsWritten = 0;
   let firstEntry = null;
   let firstSong = null;
@@ -797,7 +1006,18 @@ const processUser = async (appwrite, env, profile, dryRun) => {
     const { cleanText, tracks } = parseDescriptionAndTracks(descDec.text);
     const titleStr = titleDec.text.trim();
     const moodStr = moodDec.text.trim();
+    const tagStr = tagDec.text.trim();
     totalWordsWritten += countWords(titleStr) + countWords(cleanText);
+
+    if (tracks.length > 0) {
+      entryTrackMap.set(doc.$id, tracks);
+    }
+    entryInfoMap.set(doc.$id, {
+      title: titleStr,
+      mood: moodStr,
+      tag: tagStr,
+      text: cleanText.slice(0, 300),
+    });
 
     if (moodStr) {
       moodCounts.set(moodStr, (moodCounts.get(moodStr) || 0) + 1);
@@ -832,12 +1052,15 @@ const processUser = async (appwrite, env, profile, dryRun) => {
       date: d.toISOString().slice(0, 10),
       timeOfDay: tod,
       mood: moodStr,
-      tag: tagDec.text.trim(),
+      tag: tagStr,
       title: titleStr,
       text: cleanText.slice(0, 1400),
       hasMedia: mediaItems.length > 0,
       mediaTypes: Array.from(new Set(mediaItems.map((m) => m.kind))),
       song: tracks[0] ? `${tracks[0].trackName} - ${tracks[0].artistName} (id:${tracks[0].trackId})` : undefined,
+      songs: tracks.length > 0
+        ? tracks.map((t) => ({ track_id: t.trackId, title: t.trackName, artist: t.artistName }))
+        : undefined,
     });
   }
 
@@ -897,7 +1120,7 @@ const processUser = async (appwrite, env, profile, dryRun) => {
 
   // 6. Call Vertex AI (stateless, completely anonymized — NO userId/name/email/fileIds)
   const rawOutput = await callVertexGemini(env, anonymizedStats, anonymousEntries.slice(-100));
-  const normalized = normalizeDynamicWrapped(rawOutput, allSavedSongs, anonymizedStats);
+  const normalized = normalizeDynamicWrapped(rawOutput, allSavedSongs, anonymizedStats, entryTrackMap);
 
   // Build strict allowlist of mediaFiles mapped by selected entry_ids (never mixing heavy into happy!)
   const selectedMedia = [];
@@ -921,25 +1144,46 @@ const processUser = async (appwrite, env, profile, dryRun) => {
   if (firstEntry?.entryId) addMediaForEntry(firstEntry.entryId, "first");
 
   for (const [eid] of entryMediaMap.entries()) {
-    if (selectedMedia.length >= 20) break;
+    if (selectedMedia.length >= 24) break;
     addMediaForEntry(eid, "general");
   }
 
-  // 7. Attach display-only firstName, songs (including Tina Turner finale), and media allowlist AFTER Vertex AI call
+  // 7. Attach display-only firstName, songs (including Tina Turner finale & entry-to-song mapping), and media allowlist AFTER Vertex AI call
+  const referencedTrackIds = new Set(normalized.slides.map((s) => s.track_id).filter(Boolean));
+  const entrySongs = {};
+  for (const [eid, list] of entryTrackMap.entries()) {
+    if (list.length > 0) {
+      entrySongs[eid] = list.map((t) => t.trackId);
+      for (const t of list) referencedTrackIds.add(t.trackId);
+    }
+  }
+
+  const savedSongSelection = [];
+  const pushedSongIds = new Set();
+  for (const s of allSavedSongs) {
+    if (savedSongSelection.length < 36 || referencedTrackIds.has(s.trackId)) {
+      if (!pushedSongIds.has(s.trackId) && savedSongSelection.length < 64) {
+        pushedSongIds.add(s.trackId);
+        savedSongSelection.push({
+          trackId: s.trackId,
+          trackName: s.trackName,
+          artistName: s.artistName,
+          artworkUrl: s.artworkUrl,
+          previewUrl: s.previewUrl,
+          count: s.count,
+        });
+      }
+    }
+  }
+
   const firstName = (profile.name || "").trim().split(/\s+/)[0] || "friend";
   const storedStats = {
     ...anonymizedStats,
     firstName,
     closingSong: TINA_TURNER_THE_BEST,
     mediaFiles: selectedMedia,
-    allSavedSongs: allSavedSongs.slice(0, 36).map((s) => ({
-      trackId: s.trackId,
-      trackName: s.trackName,
-      artistName: s.artistName,
-      artworkUrl: s.artworkUrl,
-      previewUrl: s.previewUrl,
-      count: s.count,
-    })),
+    entrySongs,
+    allSavedSongs: savedSongSelection,
   };
 
   const overviewTeaser = normalized.overview_title;
@@ -965,10 +1209,25 @@ const processUser = async (appwrite, env, profile, dryRun) => {
     permissions: [`read("user:${userId}")`],
   });
 
-  // 8. Send passwordless signed Wrapped link via Appwrite Messaging (Brevo SMTP)
+  // 8. Send passwordless signed Wrapped link + happy moment photos via Appwrite Messaging (Brevo SMTP)
   const token = await signViewToken(userId, env.WRAPPED_SIGNING_SECRET);
   const directUrl = `${env.WRAPPED_APP_URL}/?u=${encodeURIComponent(userId)}&t=${encodeURIComponent(token)}`;
-  const html = buildWrappedEmailHtml(firstName, overviewTeaser, topSong, directUrl);
+  const emailPhotos = selectEmailHappyPhotos(
+    selectedMedia,
+    entryInfoMap,
+    normalized.slides,
+    env.WRAPPED_APP_URL,
+    userId,
+    token,
+  );
+  const html = buildWrappedEmailHtml(
+    firstName,
+    overviewTeaser,
+    emailPhotos,
+    anonymizedStats,
+    normalized.slides.length,
+    directUrl,
+  );
 
   await appwrite.post("/v1/messaging/messages/email", {
     messageId: "unique()",

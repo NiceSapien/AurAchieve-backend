@@ -60,6 +60,13 @@ html, body {
 #app[data-slide="4"] { --aura-a: #5b5bff; --aura-b: #29e8ff; --accent: #89a8ff; }
 #app[data-slide="5"] { --aura-a: #ff3fa4; --aura-b: #ffd166; --accent: #ffd166; }
 #app[data-slide="6"] { --aura-a: #c8ff4d; --aura-b: #9b5cff; --accent: #c8ff4d; }
+#app[data-slide="toast"] { --aura-a: #6366f1; --aura-b: #ff6f61; --accent: #ffd166; }
+
+#app[data-slide="toast"] .thermal-aura {
+  height: 36vh;
+  opacity: 0.95;
+  filter: blur(44px);
+}
 
 .thermal-aura {
   position: absolute;
@@ -621,77 +628,11 @@ html, body {
 .toast-2027-stage {
   position: relative;
   height: 100%;
-  min-height: 380px;
+  min-height: 320px;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  overflow: hidden;
-  border-radius: 20px;
-}
-
-.toast-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.toast-gradient-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(72px);
-  opacity: 0.72;
-  mix-blend-mode: screen;
-}
-
-.toast-gradient-orb.o1 {
-  width: 78vw;
-  height: 78vw;
-  max-width: 520px;
-  max-height: 520px;
-  top: -12%;
-  left: -14%;
-  background: radial-gradient(circle, #6366f1 0%, #9b5cff 52%, transparent 74%);
-  animation: orbDriftA 9s ease-in-out infinite alternate;
-}
-
-.toast-gradient-orb.o2 {
-  width: 74vw;
-  height: 74vw;
-  max-width: 480px;
-  max-height: 480px;
-  bottom: -10%;
-  right: -14%;
-  background: radial-gradient(circle, #ff6f61 0%, #ffd166 55%, transparent 75%);
-  animation: orbDriftB 10s ease-in-out infinite alternate;
-}
-
-.toast-gradient-orb.o3 {
-  width: 62vw;
-  height: 62vw;
-  max-width: 420px;
-  max-height: 420px;
-  top: 28%;
-  left: 22%;
-  background: radial-gradient(circle, rgba(200, 255, 77, 0.38) 0%, rgba(41, 232, 255, 0.28) 52%, transparent 75%);
-  animation: orbDriftC 11s ease-in-out infinite alternate;
-}
-
-@keyframes orbDriftA {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(16%, 18%) scale(1.14); }
-}
-
-@keyframes orbDriftB {
-  0% { transform: translate(0, 0) scale(1.05); }
-  100% { transform: translate(-18%, -14%) scale(0.95); }
-}
-
-@keyframes orbDriftC {
-  0% { transform: translate(-10%, 8%) scale(0.92); }
-  100% { transform: translate(14%, -10%) scale(1.12); }
 }
 
 .toast-phrase {
@@ -797,19 +738,6 @@ html, body {
   text-transform: uppercase;
   color: var(--accent);
   font-weight: 700;
-}
-
-.pin-btn {
-  margin-top: 18px;
-  padding: 11px 22px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.06);
-  color: #ffffff;
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 .bottom-chrome {
