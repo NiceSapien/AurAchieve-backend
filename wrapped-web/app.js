@@ -11,7 +11,7 @@ const TINA_TURNER_THE_BEST = {
   artistName: "Tina Turner",
   artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/91/a9/3d/91a93dd8-b591-6aab-21b7-da5669f61a9c/dj.glozlwoq.jpg/300x300bb.jpg",
   previewUrl: "/thebest.mp3",
-  peakStartSec: 127,
+  peakStartSec: 0,
   count: 1,
 };
 
@@ -578,20 +578,17 @@ function playSongById(trackId) {
       audioEl.src = src;
       audioEl.muted = state.muted;
       const startSec = Number(song.peakStartSec) || 0;
-      let started = false;
-      const startPlay = () => {
-        if (started) return;
-        started = true;
-        if (startSec > 0 && Number.isFinite(audioEl.duration) && audioEl.duration > startSec + 5) {
-          try { audioEl.currentTime = startSec; } catch {}
-        }
-        audioEl.play().catch(() => {});
-      };
-      if (startSec > 0 && audioEl.readyState < 1) {
-        audioEl.addEventListener("loadedmetadata", startPlay, { once: true });
-      } else {
-        startPlay();
+      if (startSec > 0) {
+        const applySeek = () => {
+          if (Number.isFinite(audioEl.duration) && audioEl.duration > startSec + 5) {
+            try { audioEl.currentTime = startSec; } catch {}
+          }
+        };
+        if (audioEl.readyState >= 1) applySeek();
+        else audioEl.addEventListener("loadedmetadata", applySeek, { once: true });
       }
+      // Call play() synchronously inside the user gesture so mobile Safari/Chrome never block it
+      audioEl.play().catch(() => {});
     }
   } else {
     eq.classList.remove("playing");

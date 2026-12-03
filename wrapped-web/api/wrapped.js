@@ -72,7 +72,7 @@ export default async function handler(req, res) {
       artistName: "Tina Turner",
     }),
     previewUrl: process.env.CLOSING_SONG_URL || "/thebest.mp3",
-    peakStartSec: 127,
+    peakStartSec: process.env.CLOSING_SONG_URL ? 127 : 0,
   };
 
   res.setHeader("Cache-Control", "private, max-age=60");
