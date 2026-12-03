@@ -1,5 +1,5 @@
 // Appwrite Function (Node.js 26 / ESM): generate-aura-wrapped
-// Builds a life-showcase 2026 AurAchieve Wrapped for eligible non-E2EE users,
+// Builds a dynamic 5-25 slide life-showcase 2026 AurAchieve Wrapped for eligible non-E2EE users,
 // stores once in wrapped_2026, and emails a passwordless signed link via Brevo SMTP.
 
 const getEnv = (key) => {
@@ -14,148 +14,88 @@ const getEnv = (key) => {
 
 const YEAR = 2026;
 const MIN_ENTRIES_2026 = 5;
+const MIN_SLIDES = 5;
+const MAX_SLIDES = 25;
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
 
-const SYSTEM_INSTRUCTIONS = `You are the creative storyteller behind AurAchieve Wrapped 2026. This is NOT a dry stats dashboard—it is an intimate, emotionally resonant LIFE SHOWCASE inspired by Spotify Wrapped 2026. You will receive a user's anonymized pre-computed 2026 context, their saved "What have you been listening to" iTunes tracks, and their chronological non-E2EE journal entries (each with an entry_id and attached media info).
+const SYSTEM_INSTRUCTIONS = `You are the creative storyteller behind AurAchieve Wrapped 2026. This is an intimate, deeply personal LIFE SHOWCASE—not a stats dashboard and not a cheesy personality quiz. You will receive anonymized pre-computed context, saved iTunes tracks, and chronological non-E2EE journal entries (each with entry_id and media metadata).
 
-Follow these rules strictly:
+FOLLOW THESE RULES WITH EXTREME STRICTNESS:
 
-1. Never invent or recalculate numbers, dates, or events: Ground every observation in the real entries and stats provided.
-2. Emotional Arc (Heavy -> Growth -> Joy):
-   - Start with the heavy, sad, or painful chapters of 2026 (breakups, deaths, grief, losses, loneliness, burnout, major setbacks) if present in the entries; if none are severe, focus honestly on their hardest struggles.
-   - Gradually shift into turning points, resilience, growths, and real improvements.
-   - End with genuinely happier moments and bright memories.
-3. STRICT SEPARATION RULE (CRITICAL):
-   - Happier moments, highlights, and golden quotes MUST NOT be connected to the sad/heavy events you surfaced earlier.
-   - For example: if the user went through a breakup with someone, NEVER pick an earlier happy entry/photo/quote involving that same ex-partner or failed relationship as a "happy moment" or "golden quote". Cross-check names, relationships, and context across the entire year before selecting happy moments and quotes!
-4. Pick real entry_ids for photos/videos:
-   - When an entry has attached media (hasMedia: true), prefer referencing its exact entry_id on heavy_chapters, turning_point, and happy_moments so the app displays their real 2026 photos and videos. Never reuse a heavy entry_id in happy_moments.
-5. Distinct Soundtrack Per Slide:
-   - Assign a DIFFERENT saved iTunes track_id to EACH of the 7 slides, matching each slide's emotional tone (e.g., moody/reflective track for heavy_chapters, uplifting track for happy_moments). Only reuse a track_id if the user saved fewer than 7 distinct tracks. (Use "" if 0 tracks exist.)
-
-Output strict JSON matching these 7 slides:
-- intro_hook (Slide 1): Dramatic, warm opening tagline setting up their 2026 life story + track_id.
-- heavy_chapters (Slide 2): Honest tribute to the hardest/saddest moments they survived in 2026 (headline, poignant 1-2 sentence reflection, entry_id of the relevant memory, and track_id).
-- turning_point (Slide 3): The shift/resilience moment — headline, what changed, kinetic milestone reflection, entry_id, and track_id.
-- numbers_pulse (Slide 4 - Interactive Vibe Quiz): Commentary on their dominant mood/rhythm + witty 2-line vibe_quiz_insight + busiest_month_note + streak_note + time_of_day_note + track_id.
-- core_obsessions (Slide 5): Top 5 personal growths, improvements, or recurring themes across 2026 (each with title, insight, track_id) + top-level headline and track_id.
-- happy_moments (Slide 6): Pure joy & wins strictly unrelated to heavy_chapters — headline, uplifting story, entry_ids (up to 3 happy entry_ids for their photo/video collage), soundtrack_era tie-in (top_track_id, top_track_name, top_artist_name, mood_story), and track_id.
-- golden_quote & aura_archetype (Slide 7): An authentic uplifting quote from a positive/growth entry (strictly unrelated to heavy_chapters) + their unique 2026 Aura Archetype title, 2-sentence roast-meets-tribute description, 3 signature traits, and track_id.`;
+1. ZERO FABRICATION / ZERO ASSUMPTIONS:
+   - State ONLY facts, events, living situations, and feelings explicitly written in the user's entries.
+   - NEVER invent or assume details they did not write (for example, do NOT say "living independently" unless they explicitly wrote that they live independently).
+2. NO MATERIALISTIC BRAND OR BUILDING NAMES:
+   - Never name specific apartment complexes, housing societies, stores, or materialistic brand labels (e.g., instead of naming a specific apartment complex like "Amayra flats", say "moving to a new place", "living in a new city", or "settling into a new chapter away from home" — grounded ONLY in what they actually wrote).
+3. NO CHEESY PERSONA TITLES:
+   - Do NOT invent superhero/corny titles for the user like "The Midnight Architect" or "The Midnight Medical Coat". People don't need a made-up label in their own life. Close with a grounded, heartfelt 2026 reflection and 3 real themes/strengths from their year.
+4. DYNAMIC SLIDE COUNT (5 to 25 slides):
+   - Every user's year is different. Generate between 5 and 25 slides total depending on how many distinct major chapters, struggles, transitions, and wins exist in their entries.
+   - NEVER cram two huge unrelated life events (like a breakup AND starting a new school) into a single slide—give each major life chapter its own dedicated slide!
+5. EXACT NARRATIVE SEQUENCE:
+   - Slide 1 ("hook"): Warm opening greeting tagline introducing their year.
+   - Slide 2 ("year_overview"): Big-picture overview of their entire 2026 arc ("from the heavy nights to the brighter days") paired with their real words/entries milestone.
+   - Next slides (Heavy/Sad Chapters first): Dedicated "chapter_morph" or "chapter_story" slides for the hardest/saddest chapters (breakups, grief, deaths, burnout, loneliness, setbacks)—each with its own entry_id so its real photo/video appears.
+   - Middle slides (Turning Points & Rhythm): Dedicated slides for the shift/resilience moments, one "vibe_quiz" slide (witty insight on their mood/rhythm), and one "top_list" slide (top 5 growths or top saved songs).
+   - Later slides (Growths, Improvements & Happier Moments): Dedicated "chapter_story" slides for real improvements and bright memories, plus one "mosaic_zoom" slide showcasing happy memories/album covers.
+   - Final slide ("closing_reflection"): Uplifting authentic quote from a positive entry + a warm closing summary + 3 real takeaways/qualities shown in 2026.
+6. STRICT HEAVY vs. HAPPY SEPARATION (CRITICAL):
+   - Happier moments, "mosaic_zoom", "top_list" wins, and "closing_reflection" quotes MUST NOT involve any person, ex-partner, or painful situation from the heavy/sad slides. Never pick an old happy memory or photo with someone they later broke up with or lost! Cross-check names and context across the whole year.
+7. DISTINCT SOUNDTRACK PER SLIDE:
+   - Assign a DIFFERENT saved iTunes track_id to each slide matching that slide's emotional tone (melancholic/reflective for heavy chapters, hopeful/upbeat for happy chapters). Only repeat a track_id if there are fewer distinct saved tracks than slides. Use "" if 0 tracks exist.`;
 
 const WRAPPED_RESPONSE_SCHEMA = {
   type: "OBJECT",
-  required: [
-    "intro_hook",
-    "heavy_chapters",
-    "turning_point",
-    "numbers_pulse",
-    "core_obsessions",
-    "happy_moments",
-    "golden_quote",
-    "aura_archetype",
-  ],
+  required: ["overview_title", "closing_summary", "slides"],
   properties: {
-    intro_hook: {
-      type: "OBJECT",
-      required: ["headline", "tagline", "stat_callout", "track_id"],
-      properties: {
-        headline: { type: "STRING" },
-        tagline: { type: "STRING" },
-        stat_callout: { type: "STRING" },
-        track_id: { type: "STRING" },
-      },
-    },
-    heavy_chapters: {
-      type: "OBJECT",
-      required: ["headline", "reflection", "date_label", "entry_id", "track_id"],
-      properties: {
-        headline: { type: "STRING" },
-        reflection: { type: "STRING" },
-        date_label: { type: "STRING" },
-        entry_id: { type: "STRING" },
-        track_id: { type: "STRING" },
-      },
-    },
-    turning_point: {
-      type: "OBJECT",
-      required: ["headline", "shift_story", "summary", "entry_id", "track_id"],
-      properties: {
-        headline: { type: "STRING" },
-        shift_story: { type: "STRING" },
-        summary: { type: "STRING" },
-        entry_id: { type: "STRING" },
-        track_id: { type: "STRING" },
-      },
-    },
-    numbers_pulse: {
-      type: "OBJECT",
-      required: ["headline", "busiest_month_note", "streak_note", "time_of_day_note", "vibe_quiz_insight", "track_id"],
-      properties: {
-        headline: { type: "STRING" },
-        busiest_month_note: { type: "STRING" },
-        streak_note: { type: "STRING" },
-        time_of_day_note: { type: "STRING" },
-        vibe_quiz_insight: { type: "STRING" },
-        track_id: { type: "STRING" },
-      },
-    },
-    core_obsessions: {
-      type: "OBJECT",
-      required: ["headline", "themes", "track_id"],
-      properties: {
-        headline: { type: "STRING" },
-        track_id: { type: "STRING" },
-        themes: {
-          type: "ARRAY",
+    overview_title: { type: "STRING" },
+    closing_summary: { type: "STRING" },
+    slides: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        required: ["type", "kicker", "headline", "body", "track_id"],
+        properties: {
+          type: {
+            type: "STRING",
+            enum: [
+              "hook",
+              "year_overview",
+              "chapter_morph",
+              "chapter_story",
+              "vibe_quiz",
+              "top_list",
+              "mosaic_zoom",
+              "closing_reflection",
+            ],
+          },
+          mood_tone: { type: "STRING", enum: ["heavy", "shift", "growth", "happy", "neutral"] },
+          kicker: { type: "STRING" },
+          headline: { type: "STRING" },
+          body: { type: "STRING" },
+          date_label: { type: "STRING" },
+          entry_id: { type: "STRING" },
+          entry_ids: { type: "ARRAY", items: { type: "STRING" } },
+          track_id: { type: "STRING" },
+          quote: { type: "STRING" },
+          quote_date: { type: "STRING" },
           items: {
-            type: "OBJECT",
-            required: ["title", "insight", "track_id"],
-            properties: {
-              title: { type: "STRING" },
-              insight: { type: "STRING" },
-              track_id: { type: "STRING" },
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              required: ["title", "sub"],
+              properties: {
+                title: { type: "STRING" },
+                sub: { type: "STRING" },
+                track_id: { type: "STRING" },
+              },
             },
           },
+          traits: { type: "ARRAY", items: { type: "STRING" } },
         },
-      },
-    },
-    happy_moments: {
-      type: "OBJECT",
-      required: ["headline", "joy_story", "entry_ids", "top_track_id", "top_track_name", "top_artist_name", "mood_story", "track_id"],
-      properties: {
-        headline: { type: "STRING" },
-        joy_story: { type: "STRING" },
-        entry_ids: { type: "ARRAY", items: { type: "STRING" } },
-        top_track_id: { type: "STRING" },
-        top_track_name: { type: "STRING" },
-        top_artist_name: { type: "STRING" },
-        mood_story: { type: "STRING" },
-        track_id: { type: "STRING" },
-      },
-    },
-    golden_quote: {
-      type: "OBJECT",
-      required: ["headline", "quote", "date", "context", "entry_id", "track_id"],
-      properties: {
-        headline: { type: "STRING" },
-        quote: { type: "STRING" },
-        date: { type: "STRING" },
-        context: { type: "STRING" },
-        entry_id: { type: "STRING" },
-        track_id: { type: "STRING" },
-      },
-    },
-    aura_archetype: {
-      type: "OBJECT",
-      required: ["title", "description", "traits", "track_id"],
-      properties: {
-        title: { type: "STRING" },
-        description: { type: "STRING" },
-        traits: { type: "ARRAY", items: { type: "STRING" } },
-        track_id: { type: "STRING" },
       },
     },
   },
@@ -480,39 +420,73 @@ const countHabitsCompleted = (habits) => {
   return total;
 };
 
-// Enforce distinct background track per slide when enough saved songs exist
-const enforceUniqueSlideTracks = (slides, allSavedSongs) => {
+// Normalize 5..25 dynamic slides, enforce heavy/happy entry separation, and assign distinct songs per slide
+const normalizeDynamicWrapped = (rawOutput, allSavedSongs, stats) => {
+  let slides = Array.isArray(rawOutput?.slides) ? rawOutput.slides.slice(0, MAX_SLIDES) : [];
+
+  // Guarantee minimum 5 slides if model returned fewer
+  if (slides.length < MIN_SLIDES) {
+    if (!slides.some((s) => s.type === "hook")) {
+      slides.unshift({ type: "hook", mood_tone: "neutral", kicker: "2026 AurAchieve Wrapped", headline: "Your 2026 story", body: rawOutput?.overview_title || "From heavy nights to brighter days.", track_id: "" });
+    }
+    if (!slides.some((s) => s.type === "year_overview")) {
+      slides.splice(1, 0, { type: "year_overview", mood_tone: "shift", kicker: "The Full Year", headline: `${stats.totalWordsWritten.toLocaleString()} words lived`, body: `${stats.totalJournalEntries} chapters across 2026.`, track_id: "" });
+    }
+    while (slides.length < MIN_SLIDES - 1) {
+      slides.push({ type: "chapter_story", mood_tone: "growth", kicker: "Reflection", headline: "Still moving forward", body: `Best streak: ${stats.longestJournalingStreak} days.`, track_id: "" });
+    }
+    if (!slides.some((s) => s.type === "closing_reflection")) {
+      slides.push({ type: "closing_reflection", mood_tone: "happy", kicker: "End of 2026", headline: "Ready for what comes next", body: rawOutput?.closing_summary || "You carried yourself through every chapter.", traits: ["Resilient", "Present", "Growing"], track_id: "" });
+    }
+  }
+
+  // Strip heavy entry_ids from any happy / mosaic_zoom / closing slides
+  const heavyEntryIds = new Set(
+    slides
+      .filter((s) => s.mood_tone === "heavy")
+      .flatMap((s) => [s.entry_id, ...(Array.isArray(s.entry_ids) ? s.entry_ids : [])])
+      .filter(Boolean),
+  );
+
+  for (const s of slides) {
+    if (s.mood_tone === "happy" || s.type === "mosaic_zoom" || s.type === "closing_reflection") {
+      if (s.entry_id && heavyEntryIds.has(s.entry_id)) s.entry_id = "";
+      if (Array.isArray(s.entry_ids)) {
+        s.entry_ids = s.entry_ids.filter((id) => !heavyEntryIds.has(id));
+      }
+    }
+  }
+
+  // Assign distinct saved songs across slides without consecutive repeats when >=2 tracks exist
   const validPool = allSavedSongs.filter((s) => s.previewUrl).map((s) => s.trackId);
   const fallbackPool = allSavedSongs.map((s) => s.trackId);
   const pool = validPool.length ? validPool : fallbackPool;
-  if (pool.length === 0) return slides;
 
-  const slideKeys = [
-    "intro_hook",
-    "heavy_chapters",
-    "turning_point",
-    "numbers_pulse",
-    "core_obsessions",
-    "happy_moments",
-    "aura_archetype",
-  ];
-  const used = new Set();
-  for (const key of slideKeys) {
-    const slide = slides[key];
-    if (!slide) continue;
-    const requested = slide.track_id;
-    if (requested && pool.includes(requested) && (!used.has(requested) || used.size >= pool.length)) {
-      used.add(requested);
-      continue;
+  if (pool.length > 0) {
+    const used = new Set();
+    let prevTrack = "";
+    for (const s of slides) {
+      const req = s.track_id;
+      if (req && pool.includes(req) && req !== prevTrack && (!used.has(req) || used.size >= pool.length)) {
+        used.add(req);
+        prevTrack = req;
+        continue;
+      }
+      const nextUnused = pool.find((id) => !used.has(id) && id !== prevTrack)
+        || pool.find((id) => id !== prevTrack)
+        || pool[0];
+      s.track_id = nextUnused;
+      used.add(nextUnused);
+      prevTrack = nextUnused;
     }
-    const nextUnused = pool.find((id) => !used.has(id)) || pool[used.size % pool.length];
-    slide.track_id = nextUnused;
-    used.add(nextUnused);
   }
-  if (slides.happy_moments && !slides.happy_moments.top_track_id && pool[0]) {
-    slides.happy_moments.top_track_id = pool[0];
-  }
-  return slides;
+
+  return {
+    overview_title: String(rawOutput?.overview_title || "From heavy nights to brighter days"),
+    closing_summary: String(rawOutput?.closing_summary || ""),
+    slides: slides.slice(0, MAX_SLIDES),
+    heavyEntryIds,
+  };
 };
 
 // --- Vertex AI OAuth2 + Stateless GenerateContent ---
@@ -583,7 +557,7 @@ const callVertexGemini = async (env, stats, anonymousEntries) => {
     systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTIONS }] },
     contents: [{ role: "user", parts: [{ text: userPayload }] }],
     generationConfig: {
-      temperature: 0.75,
+      temperature: 0.65,
       responseMimeType: "application/json",
       responseSchema: WRAPPED_RESPONSE_SCHEMA,
     },
@@ -612,7 +586,7 @@ const callVertexGemini = async (env, stats, anonymousEntries) => {
 const escapeHtml = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const buildWrappedEmailHtml = (firstName, archetypeTitle, topSong, directUrl) => {
+const buildWrappedEmailHtml = (firstName, overviewTeaser, topSong, directUrl) => {
   const songRow = topSong
     ? `<tr>
         <td style="padding:20px 0;border-top:1px solid #262626;border-bottom:1px solid #262626;">
@@ -645,13 +619,13 @@ const buildWrappedEmailHtml = (firstName, archetypeTitle, topSong, directUrl) =>
               <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#a3a3a3;font-weight:700;">AurAchieve Wrapped · 2026</div>
               <h1 style="margin:12px 0 10px;font-size:32px;line-height:1.1;letter-spacing:-0.03em;font-weight:900;color:#ffffff;">Buckle up, ${escapeHtml(firstName || "friend")}.</h1>
               <p style="margin:0 0 28px;font-size:15px;line-height:1.6;color:#b8b8b8;">
-                From the nights that tested you to the wins that rebuilt you—your 2026 life story and soundtrack are ready.
+                From the nights that tested you to the days things shifted—your 2026 story, photos, videos, and soundtrack are ready.
               </p>
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 <tr>
                   <td style="padding:20px 0;border-top:1px solid #262626;">
-                    <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#a3a3a3;font-weight:700;">Your 2026 Aura Archetype</div>
-                    <div style="font-size:26px;line-height:1.15;letter-spacing:-0.02em;font-weight:900;color:#c8ff4d;margin-top:6px;">${escapeHtml(archetypeTitle)}</div>
+                    <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#a3a3a3;font-weight:700;">Your 2026 Chapter Arc</div>
+                    <div style="font-size:22px;line-height:1.2;letter-spacing:-0.02em;font-weight:800;color:#c8ff4d;margin-top:6px;">${escapeHtml(overviewTeaser)}</div>
                   </td>
                 </tr>
                 ${songRow}
@@ -818,7 +792,7 @@ const processUser = async (appwrite, env, profile, dryRun) => {
       mood: moodStr,
       tag: tagDec.text.trim(),
       title: titleStr,
-      text: cleanText.slice(0, 1200),
+      text: cleanText.slice(0, 1400),
       hasMedia: mediaItems.length > 0,
       mediaTypes: Array.from(new Set(mediaItems.map((m) => m.kind))),
       song: tracks[0] ? `${tracks[0].trackName} - ${tracks[0].artistName} (id:${tracks[0].trackId})` : undefined,
@@ -880,37 +854,33 @@ const processUser = async (appwrite, env, profile, dryRun) => {
   }
 
   // 6. Call Vertex AI (stateless, completely anonymized — NO userId/name/email/fileIds)
-  const rawSlides = await callVertexGemini(env, anonymizedStats, anonymousEntries.slice(-80));
-  const slides = enforceUniqueSlideTracks(rawSlides, allSavedSongs);
+  const rawOutput = await callVertexGemini(env, anonymizedStats, anonymousEntries.slice(-100));
+  const normalized = normalizeDynamicWrapped(rawOutput, allSavedSongs, anonymizedStats);
 
   // Build strict allowlist of mediaFiles mapped by selected entry_ids (never mixing heavy into happy!)
-  const heavyEntryId = slides?.heavy_chapters?.entry_id || "";
-  if (slides?.happy_moments?.entry_ids && heavyEntryId) {
-    slides.happy_moments.entry_ids = slides.happy_moments.entry_ids.filter((id) => id !== heavyEntryId);
-  }
-
   const selectedMedia = [];
   const addMediaForEntry = (entryId, role) => {
     const items = entryMediaMap.get(entryId);
     if (!items) return;
-    for (const item of items.slice(0, 2)) {
+    for (const item of items.slice(0, 3)) {
       if (!selectedMedia.some((m) => m.fileId === item.fileId)) {
         selectedMedia.push({ ...item, role });
       }
     }
   };
 
-  if (heavyEntryId) addMediaForEntry(heavyEntryId, "heavy");
-  if (slides?.turning_point?.entry_id) addMediaForEntry(slides.turning_point.entry_id, "turning_point");
-  for (const happyId of slides?.happy_moments?.entry_ids || []) {
-    addMediaForEntry(happyId, "happy");
+  for (const slide of normalized.slides) {
+    const role = slide.mood_tone === "heavy" ? "heavy" : slide.type;
+    if (slide.entry_id) addMediaForEntry(slide.entry_id, role);
+    if (Array.isArray(slide.entry_ids)) {
+      for (const eid of slide.entry_ids) addMediaForEntry(eid, role);
+    }
   }
   if (firstEntry?.entryId) addMediaForEntry(firstEntry.entryId, "first");
 
-  // Fallback extra non-heavy media for mosaic/happy display if selected entries had none
   for (const [eid] of entryMediaMap.entries()) {
-    if (selectedMedia.length >= 12) break;
-    if (eid === heavyEntryId) continue;
+    if (selectedMedia.length >= 20) break;
+    if (normalized.heavyEntryIds.has(eid)) continue;
     addMediaForEntry(eid, "general");
   }
 
@@ -930,7 +900,7 @@ const processUser = async (appwrite, env, profile, dryRun) => {
     })),
   };
 
-  const archetypeTitle = String(slides?.aura_archetype?.title || "2026 Aura Explorer");
+  const overviewTeaser = normalized.overview_title;
   const topSong = topSongs[0];
 
   await appwrite.post(`/v1/databases/${env.DATA_DATABASE_ID}/collections/${env.WRAPPED_COLLECTION_ID}/documents`, {
@@ -940,11 +910,15 @@ const processUser = async (appwrite, env, profile, dryRun) => {
       year: YEAR,
       generatedAt: new Date().toISOString(),
       modelUsed: env.VERTEX_AI_MODEL,
-      archetypeTitle,
+      archetypeTitle: overviewTeaser,
       topTrackName: topSong?.trackName || "",
       topArtistName: topSong?.artistName || "",
       statsJson: JSON.stringify(storedStats),
-      slidesJson: JSON.stringify(slides),
+      slidesJson: JSON.stringify({
+        overview_title: normalized.overview_title,
+        closing_summary: normalized.closing_summary,
+        slides: normalized.slides,
+      }),
     },
     permissions: [`read("user:${userId}")`],
   });
@@ -952,7 +926,7 @@ const processUser = async (appwrite, env, profile, dryRun) => {
   // 8. Send passwordless signed Wrapped link via Appwrite Messaging (Brevo SMTP)
   const token = await signViewToken(userId, env.WRAPPED_SIGNING_SECRET);
   const directUrl = `${env.WRAPPED_APP_URL}/?u=${encodeURIComponent(userId)}&t=${encodeURIComponent(token)}`;
-  const html = buildWrappedEmailHtml(firstName, archetypeTitle, topSong, directUrl);
+  const html = buildWrappedEmailHtml(firstName, overviewTeaser, topSong, directUrl);
 
   await appwrite.post("/v1/messaging/messages/email", {
     messageId: "unique()",

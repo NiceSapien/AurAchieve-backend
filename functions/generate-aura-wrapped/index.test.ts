@@ -141,14 +141,16 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, life showcase separation,
           content: {
             parts: [{
               text: JSON.stringify({
-                intro_hook: { headline: "5 real chapters", tagline: "Tagline", stat_callout: "5 entries", track_id: "101" },
-                heavy_chapters: { headline: "Feb hurt", reflection: "Hard breakup", date_label: "2026-02-14", entry_id: "m0", track_id: "101" },
-                turning_point: { headline: "May shift", shift_story: "Rebuilt", summary: "Grit", entry_id: "m1", track_id: "101" },
-                numbers_pulse: { headline: "Oct", busiest_month_note: "2 in Oct", streak_note: "1d streak", time_of_day_note: "Late night", vibe_quiz_insight: "Proud led.", track_id: "101" },
-                core_obsessions: { headline: "Growth", themes: [{ title: "T1", insight: "I1", track_id: "101" }], track_id: "101" },
-                happy_moments: { headline: "Solo joy", joy_story: "Solo wins", entry_ids: ["m0", "m2"], top_track_id: "101", top_track_name: "Beautiful Mistakes", top_artist_name: "Maroon 5", mood_story: "Light", track_id: "101" },
-                golden_quote: { headline: "Quote", quote: "Finished the year strong", date: "2026-12-01", context: "Final push", entry_id: "m4", track_id: "101" },
-                aura_archetype: { title: "The Quiet Phoenix", description: "Rebuilt from scratch.", traits: ["Self-Rebuilt", "Consistent", "Unbothered"], track_id: "101" },
+                overview_title: "From heavy nights to brighter days",
+                closing_summary: "You kept building through every chapter.",
+                slides: [
+                  { type: "hook", mood_tone: "neutral", kicker: "2026", headline: "Your 2026", body: "Overview hook", track_id: "101" },
+                  { type: "year_overview", mood_tone: "shift", kicker: "Arc", headline: "Words lived", body: "Full year", track_id: "101" },
+                  { type: "chapter_morph", mood_tone: "heavy", kicker: "Heavy", headline: "Feb hurt", body: "Hard breakup", date_label: "2026-02-14", entry_id: "m0", track_id: "101" },
+                  { type: "chapter_story", mood_tone: "shift", kicker: "Shift", headline: "New place", body: "Started rebuilding", date_label: "2026-05-02", entry_id: "m1", track_id: "101" },
+                  { type: "chapter_story", mood_tone: "happy", kicker: "Win", headline: "Solo joy", body: "Bright win", entry_id: "m0", entry_ids: ["m0", "m2"], track_id: "101" },
+                  { type: "closing_reflection", mood_tone: "happy", kicker: "End", headline: "Steady", body: "Rebuilt from scratch.", quote: "Finished the year strong", quote_date: "2026-12-01", traits: ["Steady", "Consistent", "Musical"], track_id: "101" },
+                ],
               }),
             }],
           },
@@ -195,20 +197,23 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, life showcase separation,
     assertEquals(savedStats.mediaFiles.some((m: { fileId: string; kind: string }) => m.fileId === "video_turn.mp4" && m.kind === "video"), true);
     assertEquals(savedStats.mediaFiles.some((m: { fileId: string; kind: string }) => m.fileId === "image_happy.webp" && m.kind === "image"), true);
 
-    // Heavy entry m0 must be stripped from happy_moments.entry_ids
-    assertEquals(savedSlides.happy_moments.entry_ids, ["m2"]);
+    // Heavy entry m0 must be stripped from happy slide entry_id / entry_ids
+    const happySlide = savedSlides.slides.find((s: { mood_tone: string }) => s.mood_tone === "happy");
+    assertEquals(happySlide.entry_id, "");
+    assertEquals(happySlide.entry_ids, ["m2"]);
+    assertEquals(savedSlides.slides.length >= 5 && savedSlides.slides.length <= 25, true);
 
     // Distinct tracks enforced across slides when 3 songs exist
     const firstThreeTracks = new Set([
-      savedSlides.intro_hook.track_id,
-      savedSlides.heavy_chapters.track_id,
-      savedSlides.turning_point.track_id,
+      savedSlides.slides[0].track_id,
+      savedSlides.slides[1].track_id,
+      savedSlides.slides[2].track_id,
     ]);
     assertEquals(firstThreeTracks.size, 3);
 
-    // Verify email sent with signed passwordless Vercel link
+    // Verify email sent with signed passwordless Vercel link and overview teaser
     assertEquals(sentEmails.length, 1);
-    assertMatch(String(sentEmails[0].content), /The Quiet Phoenix/);
+    assertMatch(String(sentEmails[0].content), /From heavy nights to brighter days/);
     assertMatch(String(sentEmails[0].content), /https:\/\/aurachieve-backend-wrapped-web\.vercel\.app\/\?u=user_ok&amp;t=[A-Za-z0-9_-]+/);
 
     // Verify idempotency

@@ -50,9 +50,10 @@ export default async function handler(req, res) {
   }
 
   const wrappedDoc = await docRes.json();
-  const archetype = wrappedDoc.archetypeTitle || "2026 Aura Explorer";
+  const slidesObj = JSON.parse(wrappedDoc.slidesJson || "{}");
+  const title = slidesObj.overview_title || wrappedDoc.archetypeTitle || "2026 AurAchieve Wrapped";
   const track = wrappedDoc.topTrackName ? ` · #1 Track: ${wrappedDoc.topTrackName}` : "";
-  const bioText = `2026 Aura: ${archetype}${track}`.slice(0, 180);
+  const bioText = `2026: ${title}${track}`.slice(0, 180);
 
   const patchRes = await fetch(
     `${APPWRITE_ENDPOINT}/databases/${DATA_DATABASE_ID}/collections/${AURAPAGE_COLLECTION_ID}/documents/${encodeURIComponent(userId)}`,
