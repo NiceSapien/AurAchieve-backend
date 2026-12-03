@@ -2,62 +2,98 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AurAchieve Wrapped 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2/dist/iife/sdk.min.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-  <main id="app">
-    <!-- Auth / Landing View -->
-    <section id="auth-view" class="auth-screen">
-      <div class="auth-card">
-        <span class="eyebrow">AurAchieve Wrapped</span>
-        <h1>Your 2026 Story</h1>
-        <p class="subtitle">Sign in with your AurAchieve account to unlock your private 2026 year-in-review and soundtrack.</p>
-        <form id="login-form">
-          <input id="email" type="email" placeholder="Email address" required autocomplete="email" />
-          <input id="password" type="password" placeholder="Password" required autocomplete="current-password" />
-          <button type="submit" class="btn-primary">Open My 2026 Wrapped</button>
-        </form>
-        <p id="auth-error" class="error-text" hidden></p>
-        <div class="divider"><span>or</span></div>
-        <button id="demo-btn" type="button" class="btn-secondary">Preview Interactive Demo</button>
+  <!-- Subtle SVG Film Grain Overlay -->
+  <svg class="film-grain" aria-hidden="true">
+    <filter id="grainFilter">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#grainFilter)" />
+  </svg>
+
+  <main id="app" data-slide="0">
+    <div class="thermal-aura thermal-top" aria-hidden="true"></div>
+    <div class="thermal-aura thermal-bottom" aria-hidden="true"></div>
+
+    <!-- Preloader Curtain (Preloads all Wrapped data, songs, photos, and videos) -->
+    <section id="preload-view" class="landing-screen" hidden>
+      <div class="landing-inner">
+        <p class="kicker">AurAchieve Wrapped · 2026</p>
+        <h1 class="hero-display" id="preload-title">Loading your<br />2026 story…</h1>
+        <p class="punchline" id="preload-sub">Buffering every song, photo, and chapter beforehand.</p>
+        <div class="preload-bar-wrap">
+          <div id="preload-bar-fill" class="preload-bar-fill"></div>
+        </div>
+        <div id="preload-pct" class="preload-pct">0%</div>
+        <div id="preload-ready-actions" class="landing-actions" hidden>
+          <button id="enter-wrapped-btn" type="button" class="pill-cta-white">Tap to Enter Your 2026</button>
+        </div>
       </div>
     </section>
 
-    <!-- Story Player View -->
-    <section id="story-view" class="story-shell" hidden>
-      <div class="progress-bar" id="progress-bar"></div>
-
-      <header class="story-header">
-        <span class="brand-pill">AurAchieve · 2026</span>
-        <div class="header-actions">
-          <button id="audio-toggle" class="icon-btn" type="button" title="Toggle soundtrack">🔊</button>
-          <button id="logout-btn" class="icon-btn" type="button" title="Sign out">✕</button>
+    <!-- Landing Fallback (No ?u=&t= and no active Appwrite session) -->
+    <section id="landing-view" class="landing-screen" hidden>
+      <div class="landing-inner">
+        <p class="kicker">AurAchieve Wrapped · 2026</p>
+        <h1 class="hero-display">Your life,<br />unfiltered.</h1>
+        <p class="punchline" id="landing-status">Open the link in your Wrapped email to jump straight into your 2026 story—or preview the experience right now.</p>
+        <div class="landing-actions">
+          <button id="demo-btn" type="button" class="pill-cta-white">Preview 2026 Experience</button>
         </div>
+      </div>
+    </section>
+
+    <!-- Main Full-Viewport Story Experience -->
+    <section id="story-view" class="story-viewport" hidden>
+      <header class="top-chrome">
+        <button id="back-btn" class="circle-glass-btn" type="button" aria-label="Previous slide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+        </button>
+
+        <div id="track-pill" class="track-pill" aria-live="polite">
+          <span class="eq-bars" id="eq-bars" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+          <span id="track-pill-text" class="track-pill-text">AurAchieve · 2026</span>
+        </div>
+
+        <button id="mute-btn" class="circle-glass-btn" type="button" aria-label="Toggle audio">
+          <svg id="icon-unmuted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icon-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
       </header>
 
       <div id="slide-stage" class="slide-stage"></div>
 
-      <footer class="story-footer">
-        <div id="now-playing" class="now-playing" hidden>
-          <img id="np-art" src="" alt="Album art" />
-          <div class="np-meta">
-            <span id="np-track" class="np-track"></span>
-            <span id="np-artist" class="np-artist"></span>
-          </div>
-        </div>
-        <div class="nav-controls">
-          <button id="prev-btn" type="button" class="nav-btn">← Prev</button>
-          <span id="slide-counter" class="slide-counter">1 / 7</span>
-          <button id="next-btn" type="button" class="nav-btn">Next →</button>
-        </div>
-      </footer>
+      <div id="bottom-chrome" class="bottom-chrome" data-settled="false">
+        <button id="next-btn" class="next-circle-btn" type="button" aria-label="Next slide">
+          <span>Next</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
+        </button>
 
-      <audio id="bg-audio" loop preload="auto"></audio>
+        <button id="share-story-btn" class="pill-cta-white share-bottom-btn" type="button">
+          Share this story
+        </button>
+      </div>
+
+      <div class="razor-progress-track" aria-hidden="true">
+        <div id="razor-progress-fill" class="razor-progress-fill"></div>
+      </div>
+
+      <audio id="bg-audio" loop preload="auto" crossorigin="anonymous"></audio>
     </section>
   </main>
+
+  <div id="toast" class="toast" hidden></div>
 </body>
 </html>

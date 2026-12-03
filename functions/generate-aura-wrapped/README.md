@@ -23,6 +23,8 @@ Scheduled / manual Appwrite Function (Node.js 26, zero dependencies) that builds
 - `PROFILES_COLLECTION_ID`: Defaults to `682b517c00313d768786`
 - `HABIT_COLLECTION_ID`: Defaults to `68a1c7e0000154c39c82`
 - `MEMORYLANES_LEGACY_TABLE_PREFIX`: Defaults to `user_`
+- `TESTMODE`: When `"true"`, restricts execution strictly to `TEST_USER_ID` (`688b9ad9d8897babe26a`). When `"false"` or unset, analyzes all eligible users.
+- `TEST_USER_ID`: Defaults to `688b9ad9d8897babe26a`
 
 ### Appwrite Runtime Auth
 Enable `databases.read`, `databases.write`, `collections.read`, `collections.write`, `documents.read`, `documents.write`, and `messages.write` in Function **Settings → Scopes** so Appwrite injects `APPWRITE_FUNCTION_API_ENDPOINT`, `APPWRITE_FUNCTION_PROJECT_ID`, and `APPWRITE_FUNCTION_API_KEY`.

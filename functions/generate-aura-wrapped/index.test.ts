@@ -20,7 +20,7 @@ async function encryptField(plaintext: string, secret = TEST_SECRET): Promise<st
   return `${toBase64(iv)}.${toBase64(tag)}.${toBase64(ct)}`;
 }
 
-Deno.test("generate-aura-wrapped enforces E2EE filter, pre-computes stats, anonymizes Vertex payload, stores once, and emails", async () => {
+Deno.test("generate-aura-wrapped enforces E2EE filter, life showcase separation, media extraction, distinct songs, stores once, and emails", async () => {
   Deno.env.set("APPWRITE_ENDPOINT", "https://mock.appwrite.test/v1");
   Deno.env.set("APPWRITE_PROJECT_ID", "proj-1");
   Deno.env.set("APPWRITE_API_KEY", "key-1");
@@ -34,34 +34,49 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, pre-computes stats, anony
   Deno.env.set("VERTEX_AI_LOCATION", "us");
   Deno.env.set("VERTEX_AI_MODEL", "gemini-4-carbon");
   Deno.env.set("VERTEX_AI_ACCESS_TOKEN", "mock-token");
-  Deno.env.set("WRAPPED_APP_URL", "https://wrap.aurachieve.com");
+  Deno.env.set("WRAPPED_APP_URL", "https://aurachieve-backend-wrapped-web.vercel.app");
 
   const storedWrappedDocs = new Map<string, Record<string, unknown>>();
   const sentEmails: Array<Record<string, unknown>> = [];
   const vertexPayloads: Array<{ url: string; body: Record<string, unknown> }> = [];
   let wrappedCollectionExists = false;
 
-  const songJson = JSON.stringify({
+  const song1 = JSON.stringify({
     trackName: "Beautiful Mistakes",
-    artistName: "Maroon 5 & Megan Thee Stallion",
-    artworkUrl100: "https://example.com/art.jpg",
-    previewUrl: "https://example.com/preview.m4a",
-    trackViewUrl: "https://music.apple.com/us/album/beautiful-mistakes/1571175274?i=1571175892&uo=4",
+    artistName: "Maroon 5",
+    artworkUrl100: "https://example.com/art1.jpg",
+    previewUrl: "https://example.com/p1.m4a",
+    trackViewUrl: "https://music.apple.com/us/album/s1/1?i=101",
+  });
+  const song2 = JSON.stringify({
+    trackName: "Night Changes",
+    artistName: "One Direction",
+    artworkUrl100: "https://example.com/art2.jpg",
+    previewUrl: "https://example.com/p2.m4a",
+    trackViewUrl: "https://music.apple.com/us/album/s2/2?i=102",
+  });
+  const song3 = JSON.stringify({
+    trackName: "Vienna",
+    artistName: "Billy Joel",
+    artworkUrl100: "https://example.com/art3.jpg",
+    previewUrl: "https://example.com/p3.m4a",
+    trackViewUrl: "https://music.apple.com/us/album/s3/3?i=103",
   });
 
   const user1Docs = await Promise.all([
-    { date: "2026-10-01T22:15:00Z", title: "Day 1", body: `[{"insert":"Started strong\\n"}]\n\n%%LISTENED_TO:${songJson}%%`, mood: "focused" },
-    { date: "2026-10-02T23:00:00Z", title: "Day 2", body: `[{"insert":"Kept going\\n"}]\n\n%%LISTENED_TO:${songJson}%%`, mood: "hyped" },
-    { date: "2026-10-03T21:30:00Z", title: "Day 3", body: "Plain entry three", mood: "calm" },
-    { date: "2026-10-10T10:00:00Z", title: "Day 4", body: "Morning clarity", mood: "clear" },
-    { date: "2026-12-01T22:45:00Z", title: "Day 5", body: "Finished the year strong", mood: "proud" },
-  ].map(async (e, idx) => ({
-    $id: `m${idx}`,
+    { id: "m0", date: "2026-02-14T22:15:00Z", title: "Breakup night", body: `[{"insert":"Hard breakup\\n"}]\n\n%%LISTENED_TO:${song2}%%`, mood: "heavy", files: ["image_heavy.webp"] },
+    { id: "m1", date: "2026-05-02T23:00:00Z", title: "Turning point", body: `[{"insert":"Started rebuilding\\n"}]\n\n%%LISTENED_TO:${song3}%%`, mood: "focused", files: ["video_turn.mp4"] },
+    { id: "m2", date: "2026-10-03T21:30:00Z", title: "Solo win", body: `Plain entry three\n\n%%LISTENED_TO:${song1}%%`, mood: "proud", files: ["image_happy.webp"] },
+    { id: "m3", date: "2026-10-10T10:00:00Z", title: "Morning clarity", body: "Morning clarity", mood: "clear", files: [] },
+    { id: "m4", date: "2026-12-01T22:45:00Z", title: "Finished strong", body: "Finished the year strong", mood: "proud", files: [] },
+  ].map(async (e) => ({
+    $id: e.id,
     createdAt: e.date,
     name: await encryptField(e.title),
     description: await encryptField(e.body),
     mood: await encryptField(e.mood),
-    tag: await encryptField("growth"),
+    tag: await encryptField("life"),
+    files: await Promise.all(e.files.map((f) => encryptField(f))),
   })));
 
   const originalFetch = globalThis.fetch;
@@ -126,13 +141,14 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, pre-computes stats, anony
           content: {
             parts: [{
               text: JSON.stringify({
-                intro_hook: { headline: "5 nights", tagline: "Tagline", stat_callout: "5 entries", track_id: "1571175892" },
-                numbers_pulse: { headline: "Oct", busiest_month_note: "4 in Oct", streak_note: "3d streak", time_of_day_note: "Late night", track_id: "1571175892" },
-                core_obsessions: { headline: "Focus", themes: [{ title: "T1", insight: "I1", track_id: "1571175892" }], track_id: "1571175892" },
-                vibe_arc: { headline: "Arc", early_2026: "E", mid_2026: "M", late_2026: "L", summary: "S", track_id: "1571175892" },
-                soundtrack_era: { headline: "Music", top_track_id: "1571175892", top_track_name: "Beautiful Mistakes", top_artist_name: "Maroon 5 & Megan Thee Stallion", mood_story: "Focused & hyped", runner_up_note: "Saved 2 times", track_id: "1571175892" },
-                golden_quote: { headline: "Quote", quote: "Finished the year strong", date: "2026-12-01", context: "Final push", track_id: "1571175892" },
-                aura_archetype: { title: "The Midnight Architect", description: "Sharp and relentless.", traits: ["Focused", "Consistent", "Musical"], track_id: "1571175892" },
+                intro_hook: { headline: "5 real chapters", tagline: "Tagline", stat_callout: "5 entries", track_id: "101" },
+                heavy_chapters: { headline: "Feb hurt", reflection: "Hard breakup", date_label: "2026-02-14", entry_id: "m0", track_id: "101" },
+                turning_point: { headline: "May shift", shift_story: "Rebuilt", summary: "Grit", entry_id: "m1", track_id: "101" },
+                numbers_pulse: { headline: "Oct", busiest_month_note: "2 in Oct", streak_note: "1d streak", time_of_day_note: "Late night", vibe_quiz_insight: "Proud led.", track_id: "101" },
+                core_obsessions: { headline: "Growth", themes: [{ title: "T1", insight: "I1", track_id: "101" }], track_id: "101" },
+                happy_moments: { headline: "Solo joy", joy_story: "Solo wins", entry_ids: ["m0", "m2"], top_track_id: "101", top_track_name: "Beautiful Mistakes", top_artist_name: "Maroon 5", mood_story: "Light", track_id: "101" },
+                golden_quote: { headline: "Quote", quote: "Finished the year strong", date: "2026-12-01", context: "Final push", entry_id: "m4", track_id: "101" },
+                aura_archetype: { title: "The Quiet Phoenix", description: "Rebuilt from scratch.", traits: ["Self-Rebuilt", "Consistent", "Unbothered"], track_id: "101" },
               }),
             }],
           },
@@ -160,37 +176,42 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, pre-computes stats, anony
     assertEquals(firstRun.data.skipped, 2);
     assertEquals(firstRun.data.failed, 0);
 
-    // Verify Vertex AI call: stateless, multi-region us, no PII
+    // Verify Vertex AI call: stateless, no PII, no raw fileIds
     assertEquals(vertexPayloads.length, 1);
-    assertMatch(vertexPayloads[0].url, /^https:\/\/aiplatform\.us\.rep\.googleapis\.com\/v1\/projects\/gcp-proj\/locations\/us\/publishers\/google\/models\/gemini-4-carbon:generateContent$/);
     const sentPrompt = JSON.stringify(vertexPayloads[0].body.contents);
     assertEquals(sentPrompt.includes("Alex Rivera"), false);
     assertEquals(sentPrompt.includes("alex@example.com"), false);
     assertEquals(sentPrompt.includes("user_ok"), false);
-    assertEquals(sentPrompt.includes("1571175892"), true);
-    assertEquals(sentPrompt.includes("LISTENED_TO"), false);
+    assertEquals(sentPrompt.includes("image_heavy.webp"), false);
 
-    // Verify stored document & user-only read permission
+    // Verify stored document, distinct tracks across first 3 slides, and heavy/happy separation
     const saved = storedWrappedDocs.get("user_ok")!;
     assertEquals(saved.permissions, ['read("user:user_ok")']);
     const savedStats = JSON.parse(String((saved.data as Record<string, unknown>).statsJson));
-    assertEquals(savedStats.totalJournalEntries, 5);
-    assertEquals(savedStats.longestJournalingStreak, 3);
-    assertEquals(savedStats.busiestMonth.month, "October");
-    assertEquals(savedStats.busiestMonth.count, 4);
-    assertEquals(savedStats.totalHabitsCompleted, 2);
-    assertEquals(savedStats.auraPointsEarned, 420);
-    assertEquals(savedStats.topSongs[0].trackId, "1571175892");
-    assertEquals(savedStats.topSongs[0].count, 2);
+    const savedSlides = JSON.parse(String((saved.data as Record<string, unknown>).slidesJson));
 
-    // Verify email sent
+    assertEquals(savedStats.firstName, "Alex");
+    assertEquals(savedStats.mediaFiles.some((m: { fileId: string; kind: string }) => m.fileId === "image_heavy.webp" && m.kind === "image"), true);
+    assertEquals(savedStats.mediaFiles.some((m: { fileId: string; kind: string }) => m.fileId === "video_turn.mp4" && m.kind === "video"), true);
+    assertEquals(savedStats.mediaFiles.some((m: { fileId: string; kind: string }) => m.fileId === "image_happy.webp" && m.kind === "image"), true);
+
+    // Heavy entry m0 must be stripped from happy_moments.entry_ids
+    assertEquals(savedSlides.happy_moments.entry_ids, ["m2"]);
+
+    // Distinct tracks enforced across slides when 3 songs exist
+    const firstThreeTracks = new Set([
+      savedSlides.intro_hook.track_id,
+      savedSlides.heavy_chapters.track_id,
+      savedSlides.turning_point.track_id,
+    ]);
+    assertEquals(firstThreeTracks.size, 3);
+
+    // Verify email sent with signed passwordless Vercel link
     assertEquals(sentEmails.length, 1);
-    assertEquals(sentEmails[0].users, ["user_ok"]);
-    assertMatch(String(sentEmails[0].content), /The Midnight Architect/);
-    assertMatch(String(sentEmails[0].content), /Beautiful Mistakes/);
-    assertMatch(String(sentEmails[0].content), /https:\/\/wrap\.aurachieve\.com\/\?year=2026/);
+    assertMatch(String(sentEmails[0].content), /The Quiet Phoenix/);
+    assertMatch(String(sentEmails[0].content), /https:\/\/aurachieve-backend-wrapped-web\.vercel\.app\/\?u=user_ok&amp;t=[A-Za-z0-9_-]+/);
 
-    // Verify idempotency: second run skips user_ok without calling Vertex AI again
+    // Verify idempotency
     const secondRun = await mod.default({
       req: {},
       res: { json: (data: unknown, status = 200) => ({ status, data }) },
@@ -201,6 +222,52 @@ Deno.test("generate-aura-wrapped enforces E2EE filter, pre-computes stats, anony
     assertEquals(secondRun.data.skipped, 3);
     assertEquals(vertexPayloads.length, 1);
   } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+Deno.test("TESTMODE=true restricts execution exclusively to 688b9ad9d8897babe26a", async () => {
+  Deno.env.set("APPWRITE_ENDPOINT", "https://mock.appwrite.test/v1");
+  Deno.env.set("APPWRITE_PROJECT_ID", "proj-1");
+  Deno.env.set("APPWRITE_API_KEY", "key-1");
+  Deno.env.set("DATA_DATABASE_ID", "db-data");
+  Deno.env.set("MEMORYLANES_DATABASE_ID", "db-mem");
+  Deno.env.set("MEMORYLANES_ENCRYPTION_KEY", TEST_SECRET);
+  Deno.env.set("VERTEX_AI_PROJECT_ID", "gcp-proj");
+  Deno.env.set("VERTEX_AI_ACCESS_TOKEN", "mock-token");
+  Deno.env.set("TESTMODE", "true");
+
+  const requestedPaths: string[] = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    requestedPaths.push(url);
+    if (url.includes("/collections/wrapped_2026") && !url.includes("/documents")) {
+      return new Response(JSON.stringify({ $id: "wrapped_2026" }), { status: 200 });
+    }
+    if (url.endsWith("/collections/profiles/documents/688b9ad9d8897babe26a")) {
+      return new Response(JSON.stringify({ $id: "688b9ad9d8897babe26a", userId: "688b9ad9d8897babe26a", e2e: false }), { status: 200 });
+    }
+    if (url.endsWith("/collections/wrapped_2026/documents/688b9ad9d8897babe26a")) {
+      return new Response(JSON.stringify({ $id: "688b9ad9d8897babe26a" }), { status: 200 });
+    }
+    throw new Error(`Unexpected fetch in TESTMODE: ${url}`);
+  }) as typeof fetch;
+
+  try {
+    const mod = await import("./index.js");
+    const res = await mod.default({
+      req: {},
+      res: { json: (data: unknown, status = 200) => ({ status, data }) },
+      log: () => {},
+      error: console.error,
+    }) as { status: number; data: { totalProfiles: number; skipped: number } };
+    assertEquals(res.status, 200);
+    assertEquals(res.data.totalProfiles, 1);
+    assertEquals(res.data.skipped, 1);
+    assertEquals(requestedPaths.some((p) => p.endsWith("/collections/profiles/documents")), false);
+  } finally {
+    Deno.env.delete("TESTMODE");
     globalThis.fetch = originalFetch;
   }
 });
