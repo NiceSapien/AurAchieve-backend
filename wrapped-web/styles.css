@@ -51,6 +51,7 @@ html, body {
   display: flex;
   justify-content: center;
   align-items: center;
+  transition: background 0.9s ease;
 }
 
 #app[data-slide="0"] { --aura-a: #5b5bff; --aura-b: #c8ff4d; --accent: #c8ff4d; }
@@ -61,11 +62,40 @@ html, body {
 #app[data-slide="5"] { --aura-a: #ff3fa4; --aura-b: #ffd166; --accent: #ffd166; }
 #app[data-slide="6"] { --aura-a: #c8ff4d; --aura-b: #9b5cff; --accent: #c8ff4d; }
 #app[data-slide="toast"] { --aura-a: #6366f1; --aura-b: #ff6f61; --accent: #ffd166; }
+#app[data-slide="toast-dark"] { background: #050505; }
 
 #app[data-slide="toast"] .thermal-aura {
   height: 36vh;
   opacity: 0.95;
   filter: blur(44px);
+}
+
+#app[data-slide="toast-dark"] .thermal-aura {
+  opacity: 0;
+}
+
+#app[data-slide="toast-dark"] .top-chrome {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toast-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.85s ease;
+  background:
+    radial-gradient(circle 120px at 50% 0%, rgba(255, 250, 232, 0.88) 0%, rgba(255, 224, 150, 0.28) 44%, transparent 74%),
+    conic-gradient(from 154deg at 50% -4%, transparent 0deg, rgba(255, 246, 220, 0.08) 12deg, rgba(255, 248, 228, 0.36) 26deg, rgba(255, 246, 220, 0.08) 40deg, transparent 52deg),
+    radial-gradient(ellipse 66% 74% at 50% 34%, rgba(255, 248, 228, 0.22) 0%, transparent 76%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 96%);
+}
+
+.toast-spotlight.lit {
+  opacity: 1;
 }
 
 .thermal-aura {
@@ -79,7 +109,7 @@ html, body {
   z-index: 1;
   filter: blur(36px);
   opacity: 0.85;
-  transition: background 0.7s ease;
+  transition: background 0.7s ease, opacity 0.9s ease, height 0.9s ease;
 }
 
 .thermal-top {
@@ -164,6 +194,7 @@ html, body {
   gap: 10px;
   padding-top: 8px;
   z-index: 20;
+  transition: opacity 0.8s ease;
 }
 
 .circle-glass-btn {
@@ -244,6 +275,7 @@ html, body {
   padding: 10px 2px;
   overflow-y: auto;
   overflow-x: hidden;
+  scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -252,23 +284,55 @@ html, body {
   display: none;
 }
 
-.slide-enter-up { animation: swipeUpIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.slide-enter-down { animation: swipeDownIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.slide-enter-smooth { animation: smoothFinalIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.slide-enter-up { --enter-y: 26px; animation: swipeUpIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.slide-enter-down { --enter-y: -26px; animation: swipeDownIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.slide-enter-smooth { --enter-y: 22px; animation: smoothFinalIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.slide-leave-up { opacity: 0; transform: translateY(-24px); transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.slide-leave-down { opacity: 0; transform: translateY(24px); transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+
+.slide-part-enter {
+  opacity: 0;
+  animation: partGlideIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--part-delay, 0ms) forwards;
+}
+
+.scroll-reveal {
+  transition: opacity 0.42s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.scroll-reveal[data-pos="above"] {
+  opacity: 0.12;
+  transform: translateY(-18px) scale(0.985);
+}
+
+.scroll-reveal[data-pos="below"] {
+  opacity: 0.12;
+  transform: translateY(18px) scale(0.985);
+}
+
+.scroll-reveal[data-pos="in"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
 
 @keyframes swipeUpIn {
-  from { opacity: 0; transform: translateY(34px); }
+  from { opacity: 0; transform: translateY(30px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes swipeDownIn {
-  from { opacity: 0; transform: translateY(-34px); }
+  from { opacity: 0; transform: translateY(-30px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes smoothFinalIn {
   from { opacity: 0; transform: translateY(24px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes partGlideIn {
+  from { opacity: 0; transform: translateY(var(--enter-y, 24px)); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .kicker {
@@ -665,20 +729,27 @@ html, body {
   opacity: 0;
 }
 
+.toast-phrase.p0 {
+  color: #fffaf0;
+  font-size: clamp(32px, 8.8vw, 48px);
+  text-shadow: 0 0 34px rgba(255, 244, 210, 0.45);
+  animation: phraseFadeInOut 2.8s ease 1.0s forwards;
+}
+
 .toast-phrase.p1 {
   color: #ffffff;
-  animation: phraseFadeInOut 2.4s ease 0.15s forwards;
+  animation: phraseFadeInOut 2.4s ease 4.5s forwards;
 }
 
 .toast-phrase.p2 {
   color: #c8ff4d;
-  animation: phraseFadeHoldLong 3.3s ease 2.55s forwards;
+  animation: phraseFadeHoldLong 3.3s ease 6.9s forwards;
 }
 
 .toast-phrase.p3 {
   color: #ffffff;
   font-size: clamp(24px, 6.8vw, 34px);
-  animation: phraseFadeHold 1.1s ease 5.85s forwards;
+  animation: phraseFadeHold 1.1s ease 10.2s forwards;
 }
 
 .toast-brand-sub {

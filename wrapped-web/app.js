@@ -433,28 +433,69 @@ function wireControls() {
     }
   });
 
-  const stage = document.getElementById("story-view");
+  const storyView = document.getElementById("story-view");
+  const slideStage = document.getElementById("slide-stage");
+  slideStage.addEventListener("scroll", () => updateScrollReveals(slideStage), { passive: true });
+
   let touchStartX = 0;
-  stage.addEventListener("touchstart", (e) => {
+  storyView.addEventListener("touchstart", (e) => {
     state.touchStartY = e.touches[0].clientY;
     touchStartX = e.touches[0].clientX;
   }, { passive: true });
 
-  stage.addEventListener("touchend", (e) => {
+  storyView.addEventListener("touchend", (e) => {
     const dy = state.touchStartY - e.changedTouches[0].clientY;
     const dx = Math.abs(touchStartX - e.changedTouches[0].clientX);
     if (Math.abs(dy) < 40 || Math.abs(dy) < dx) return;
-    if (dy > 0) goSlide(state.slideIndex + 1);
-    else goSlide(state.slideIndex - 1);
+    const atTop = slideStage.scrollTop <= 4;
+    const atBottom = slideStage.scrollTop + slideStage.clientHeight >= slideStage.scrollHeight - 4;
+    if (dy > 0 && atBottom) goSlide(state.slideIndex + 1);
+    else if (dy < 0 && atTop) goSlide(state.slideIndex - 1);
   }, { passive: true });
 
-  stage.addEventListener("wheel", (e) => {
+  storyView.addEventListener("wheel", (e) => {
     if (state.wheelLock || Math.abs(e.deltaY) < 30) return;
+    const atTop = slideStage.scrollTop <= 4;
+    const atBottom = slideStage.scrollTop + slideStage.clientHeight >= slideStage.scrollHeight - 4;
+    if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) return;
     state.wheelLock = true;
     if (e.deltaY > 0) goSlide(state.slideIndex + 1);
     else goSlide(state.slideIndex - 1);
     setTimeout(() => { state.wheelLock = false; }, 650);
   }, { passive: true });
+}
+
+function updateScrollReveals(stage) {
+  if (!stage) return;
+  const rect = stage.getBoundingClientRect();
+  const hasOverflow = stage.scrollHeight > stage.clientHeight + 8;
+  stage.querySelectorAll(".scroll-reveal").forEach((el) => {
+    if (!hasOverflow) {
+      el.setAttribute("data-pos", "in");
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    if (r.bottom < rect.top + 10) el.setAttribute("data-pos", "above");
+    else if (r.top > rect.bottom - 10) el.setAttribute("data-pos", "below");
+    else el.setAttribute("data-pos", "in");
+  });
+}
+
+function animateSlideParts(stage) {
+  if (!stage || stage.querySelector(".toast-2027-stage")) return;
+  const parts = stage.querySelectorAll(
+    ".headphones-cue, .kicker, .turning-media-frame, .morph-media-row, .odometer-date, .hero-display, .tally-reaction, .tally-num, .punchline, .hairline-row, .mosaic-stage, .lesson-item",
+  );
+  parts.forEach((el, i) => {
+    el.classList.add("scroll-reveal");
+    el.setAttribute("data-pos", "in");
+    el.classList.add("slide-part-enter");
+    el.style.setProperty("--part-delay", `${Math.min(i * 55, 385)}ms`);
+    el.addEventListener("animationend", () => {
+      el.classList.remove("slide-part-enter");
+      updateScrollReveals(stage);
+    }, { once: true });
+  });
 }
 
 function startWrapped() {
@@ -468,9 +509,19 @@ function startWrapped() {
 
 function goSlide(target) {
   if (target < 0 || target >= state.slidesList.length || target === state.slideIndex) return;
-  state.direction = target > state.slideIndex ? "up" : "down";
+  const dir = target > state.slideIndex ? "up" : "down";
+  state.direction = dir;
   state.slideIndex = target;
-  renderSlide();
+
+  clearTimeout(state._navTimer);
+  const stage = document.getElementById("slide-stage");
+  if (stage && stage.innerHTML) {
+    stage.classList.remove("slide-enter-up", "slide-enter-down", "slide-enter-smooth");
+    stage.classList.add(dir === "up" ? "slide-leave-up" : "slide-leave-down");
+    state._navTimer = setTimeout(() => renderSlide(), 190);
+  } else {
+    renderSlide();
+  }
 }
 
 function getSongsList() {
@@ -609,7 +660,14 @@ function assignCappedSlideMedia(slidesList, mediaFiles) {
 function clearSlideTimers() {
   clearTimeout(state.settleTimer);
   clearTimeout(state._autoAdvanceTimer);
+  clearTimeout(state._navTimer);
+  if (Array.isArray(state._toastTimers)) {
+    state._toastTimers.forEach((id) => clearTimeout(id));
+  }
+  state._toastTimers = [];
   cancelAnimationFrame(state._fallbackRaf);
+  const spotlight = document.getElementById("toast-spotlight");
+  if (spotlight) spotlight.classList.remove("lit");
   const audioEl = document.getElementById("bg-audio");
   if (audioEl) {
     audioEl.ontimeupdate = null;
@@ -652,7 +710,11 @@ function playSongById(trackId, { shouldLoop = false, onEnded } = {}) {
   };
   audioEl.onended = () => {
     fill.style.width = "100%";
-    if (typeof onEnded === "function") onEnded();
+    if (typeof onEnded === "function") {
+      onEnded();
+    } else {
+      eq.classList.remove("playing");
+    }
   };
 
   if (state.currentTrackId !== song.trackId) {
@@ -722,9 +784,10 @@ function renderSlide() {
   const total = state.slidesList.length;
   const slide = state.slidesList[idx];
 
-  document.getElementById("app").setAttribute(
+  const appEl = document.getElementById("app");
+  appEl.setAttribute(
     "data-slide",
-    slide.type === "toast_2027" ? "toast" : String(idx % SLIDE_PALETTES.length),
+    slide.type === "toast_2027" ? "toast-dark" : String(idx % SLIDE_PALETTES.length),
   );
   document.getElementById("back-btn").disabled = idx === 0;
   document.getElementById("next-btn").hidden = idx === total - 1;
@@ -885,11 +948,13 @@ function renderSlide() {
     }
     runEntranceProgress(1600);
   } else if (slide.type === "toast_2027") {
-    // Second-to-last slide: Tina Turner "The Best" from 2:07; stays longer on "Write On.",
-    // holds 4s after "This was 2026 in [Name]'s life.", then softly dissolves into the final slide
+    // Second-to-last slide: fade dark -> top spotlight + "This was 2026." -> back to normal ->
+    // "Here's to 2027." -> longer "Write On." -> 4s hold on "This was 2026 in [Name]'s life." -> smooth final transition
     const name = stats.firstName || "friend";
+    const spotlight = document.getElementById("toast-spotlight");
     stage.innerHTML = `
       <div class="toast-2027-stage" id="toast-2027-stage">
+        <div class="toast-phrase p0">This was 2026.</div>
         <div class="toast-phrase p1">${esc(slide.headline || "Here's to 2027.")}</div>
         <div class="toast-phrase p2">${esc(slide.body || "Write On.")}</div>
         <div class="toast-phrase p3">
@@ -897,14 +962,23 @@ function renderSlide() {
           <span class="toast-brand-sub">AurAchieve Wrapped 2026</span>
         </div>
       </div>`;
-    runEntranceProgress(7000, 10950, () => {
+
+    state._toastTimers = [
+      setTimeout(() => spotlight?.classList.add("lit"), 750),
+      setTimeout(() => {
+        spotlight?.classList.remove("lit");
+        appEl.setAttribute("data-slide", "toast");
+      }, 3750),
+    ];
+
+    runEntranceProgress(11300, 15300, () => {
       document.getElementById("toast-2027-stage")?.classList.add("exiting");
       state._autoAdvanceTimer = setTimeout(() => goSlide(idx + 1), 750);
     });
     playSongById(TINA_TURNER_THE_BEST.trackId, { shouldLoop: false });
     return;
   } else {
-    // Final slide: What 2026 Taught You (continues Tina Turner "The Best")
+    // Final slide: What 2026 Taught You (continues Tina Turner "The Best", then goes silent at end)
     const lessons = Array.isArray(slide.traits) ? slide.traits.slice(0, 4) : [];
     stage.innerHTML = `
       <div class="archetype-wrap">
@@ -916,11 +990,13 @@ function renderSlide() {
             ${lessons.map((l, i) => `<div class="lesson-item"><span class="lesson-num">0${i + 1}</span><span>${esc(l)}</span></div>`).join("")}
           </div>` : ""}
       </div>`;
+    animateSlideParts(stage);
     runEntranceProgress(1400);
-    playSongById(TINA_TURNER_THE_BEST.trackId, { shouldLoop: true });
+    playSongById(TINA_TURNER_THE_BEST.trackId, { shouldLoop: false });
     return;
   }
 
+  animateSlideParts(stage);
   const hasAudio = playSongById(trackId, {
     shouldLoop: false,
     onEnded: () => goSlide(idx + 1),
