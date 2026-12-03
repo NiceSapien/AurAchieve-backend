@@ -730,7 +730,12 @@ function renderSlide() {
   document.getElementById("next-btn").hidden = idx === total - 1;
 
   const stage = document.getElementById("slide-stage");
-  stage.className = `slide-stage ${state.direction === "up" ? "slide-enter-up" : "slide-enter-down"}`;
+  stage.className = "slide-stage";
+  void stage.offsetWidth;
+  const enterCls = slide.type === "closing_reflection" && state.direction === "up"
+    ? "slide-enter-smooth"
+    : (state.direction === "up" ? "slide-enter-up" : "slide-enter-down");
+  stage.className = `slide-stage ${enterCls}`;
   stage.scrollTop = 0;
 
   const songs = getSongsList();
@@ -880,10 +885,11 @@ function renderSlide() {
     }
     runEntranceProgress(1600);
   } else if (slide.type === "toast_2027") {
-    // Second-to-last slide: Tina Turner "The Best" from 2:07, no box/rectangle, waits 3s after final phrase then advances
+    // Second-to-last slide: Tina Turner "The Best" from 2:07; stays longer on "Write On.",
+    // holds 4s after "This was 2026 in [Name]'s life.", then softly dissolves into the final slide
     const name = stats.firstName || "friend";
     stage.innerHTML = `
-      <div class="toast-2027-stage">
+      <div class="toast-2027-stage" id="toast-2027-stage">
         <div class="toast-phrase p1">${esc(slide.headline || "Here's to 2027.")}</div>
         <div class="toast-phrase p2">${esc(slide.body || "Write On.")}</div>
         <div class="toast-phrase p3">
@@ -891,7 +897,10 @@ function renderSlide() {
           <span class="toast-brand-sub">AurAchieve Wrapped 2026</span>
         </div>
       </div>`;
-    runEntranceProgress(5200, 8200, () => goSlide(idx + 1));
+    runEntranceProgress(7000, 10950, () => {
+      document.getElementById("toast-2027-stage")?.classList.add("exiting");
+      state._autoAdvanceTimer = setTimeout(() => goSlide(idx + 1), 750);
+    });
     playSongById(TINA_TURNER_THE_BEST.trackId, { shouldLoop: false });
     return;
   } else {
