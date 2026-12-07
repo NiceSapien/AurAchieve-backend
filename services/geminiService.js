@@ -3,9 +3,14 @@ require('dotenv').config();
 
 const GEMINI_PRIMARY_KEY = process.env.GEMINI_API_KEY_PRIMARY;
 const GEMINI_FAILSAFE_KEY = process.env.GEMINI_API_KEY_FAILSAFE;
+const GEMINI_MODEL = 'gemini-4-hydrogen';
+
+function getGeminiEndpoint(apiKey) {
+    return `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+}
 
 async function callGeminiAPI(base64Image, taskDescription, apiKey) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const endpoint = getGeminiEndpoint(apiKey);
 
     const body = {
         contents: [
@@ -66,7 +71,7 @@ const classifyTaskWithGemini = async (taskDescription, taskCategory) => {
     }
     
     const attemptClassification = async (apiKey, keyType) => {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+        const endpoint = getGeminiEndpoint(apiKey);
         const body = { contents: [{ parts: [{ text: prompt }] }] };
 
         try {
@@ -120,7 +125,7 @@ const classifyTaskWithGemini = async (taskDescription, taskCategory) => {
 };
 
 async function makeGeminiRequest(prompt, apiKey) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const endpoint = getGeminiEndpoint(apiKey);
     const body = { contents: [{ parts: [{ text: prompt }] }] };
 
     const response = await axios.post(endpoint, body, {
