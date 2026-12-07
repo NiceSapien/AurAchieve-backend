@@ -28,7 +28,30 @@ const PORT = process.env.PORT || 4000;
   credential: admin.credential.cert(serviceAccount)
 });*/
 
+const ALLOWED_ORIGINS = new Set(
+    (process.env.CORS_ORIGINS || 'https://aurachieve.vercel.app')
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean)
+);
+
 // Middleware
+app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && ALLOWED_ORIGINS.has(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+    }
+
+    if (req.method === 'OPTIONS') {
+        return res.sendStatus(204);
+    }
+
+    next();
+});
 app.use(compression());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
