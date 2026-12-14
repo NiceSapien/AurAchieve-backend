@@ -106,15 +106,16 @@ const createClient = (env: Env) => {
 };
 
 const requireEnv = (): Env => {
-  const required = [
-    "MEMORYLANES_DATABASE_ID",
-    "MEMORYLANES_STORAGE_BUCKET_ID",
-  ] as const;
+  const memoryDbId =
+    Deno.env.get("MEMORYLANES_DATABASE_ID") ||
+    Deno.env.get("APPWRITE_DATABASE_ID");
+  const memoryBucketId =
+    Deno.env.get("MEMORYLANES_STORAGE_BUCKET_ID") ||
+    Deno.env.get("APPWRITE_BUCKET_ID");
 
   const missing: string[] = [];
-  for (const key of required) {
-    if (!Deno.env.get(key)) missing.push(key);
-  }
+  if (!memoryDbId) missing.push("MEMORYLANES_DATABASE_ID");
+  if (!memoryBucketId) missing.push("MEMORYLANES_STORAGE_BUCKET_ID");
   if (missing.length) {
     throw new Error(`Missing environment variables: ${missing.join(", ")}`);
   }
@@ -147,8 +148,8 @@ const requireEnv = (): Env => {
     APPWRITE_ENDPOINT: resolvedEndpoint,
     APPWRITE_PROJECT_ID: resolvedProjectId,
     APPWRITE_API_KEY: resolvedApiKey,
-    MEMORYLANES_DATABASE_ID: Deno.env.get("MEMORYLANES_DATABASE_ID") as string,
-    MEMORYLANES_STORAGE_BUCKET_ID: Deno.env.get("MEMORYLANES_STORAGE_BUCKET_ID") as string,
+    MEMORYLANES_DATABASE_ID: memoryDbId as string,
+    MEMORYLANES_STORAGE_BUCKET_ID: memoryBucketId as string,
     MEMORYLANES_ENCRYPTION_KEY: Deno.env.get("MEMORYLANES_ENCRYPTION_KEY") || undefined,
   };
 };
@@ -255,7 +256,21 @@ export default async ({ res, log, error }: { res: any; log?: (s: string) => void
       }, 200);
     }
 
-    const collections = await listAllCollections(client.get, env.MEMORYLANES_DATABASE_ID);
+    const NON_MEMORY_COLLECTION_IDS = new Set([
+      "682b517c00313d768786",
+      "682b53260033d510fa91",
+      "687249da001d9941d1c7",
+      "68a1c7e0000154c39c82",
+      "aurapage",
+      "badhabits",
+      "lane_keys",
+      "lane_members",
+      "lanes",
+      "wrapped_2026",
+    ]);
+
+    const collections = (await listAllCollections(client.get, env.MEMORYLANES_DATABASE_ID))
+      .filter((c) => !NON_MEMORY_COLLECTION_IDS.has(c.$id));
     const referenced = new Set<string>();
 
     for (const collection of collections) {
@@ -276,9 +291,14 @@ export default async ({ res, log, error }: { res: any; log?: (s: string) => void
       }
     }
 
+    // Protect shared-bucket profile avatars (which use read("any") or read("users")) from memory-orphan cleanup
     const orphanFileIds = candidateFiles
-      .map((f) => f.$id)
-      .filter((id) => !referenced.has(id));
+      .filter((f) => {
+        const perms = Array.isArray((f as any).$permissions) ? (f as any).$permissions : [];
+        const isPublicProfileAsset = perms.some((p: string) => p.includes('read("any")') || p.includes('read("users")'));
+        return !isPublicProfileAsset && !referenced.has(f.$id);
+      })
+      .map((f) => f.$id);
 
     const deleted: string[] = [];
     const failed: string[] = [];

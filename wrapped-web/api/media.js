@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
 
-const APPWRITE_ENDPOINT = (process.env.APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1").replace(/\/$/, "");
-const APPWRITE_PROJECT_ID = process.env.APPWRITE_PROJECT_ID || "6800a2680008a268a6a3";
+const APPWRITE_ENDPOINT = (process.env.APPWRITE_ENDPOINT || "https://sgp.cloud.appwrite.io/v1").replace(/\/$/, "");
+const APPWRITE_PROJECT_ID = process.env.APPWRITE_PROJECT_ID || "6b1f90e2001ab6647686";
 const DATA_DATABASE_ID = process.env.DATA_DATABASE_ID || "682b4f5d001a3ccf8ada";
 const WRAPPED_COLLECTION_ID = process.env.WRAPPED_COLLECTION_ID || "wrapped_2026";
-const MEMORYLANES_STORAGE_BUCKET_ID = process.env.MEMORYLANES_STORAGE_BUCKET_ID || "6957d8c0001c106bf6cf";
+const MEMORYLANES_STORAGE_BUCKET_ID = process.env.MEMORYLANES_STORAGE_BUCKET_ID || "69538a24001337545e6b";
 
 function verifyToken(userId, token, secret) {
   if (!userId || !token || !secret) return false;

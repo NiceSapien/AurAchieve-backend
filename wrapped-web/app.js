@@ -1,6 +1,6 @@
 const CONFIG = {
-  endpoint: "https://fra.cloud.appwrite.io/v1",
-  projectId: "6800a2680008a268a6a3",
+  endpoint: "https://sgp.cloud.appwrite.io/v1",
+  projectId: "6b1f90e2001ab6647686",
   databaseId: "682b4f5d001a3ccf8ada",
   wrappedCollectionId: "wrapped_2026",
 };

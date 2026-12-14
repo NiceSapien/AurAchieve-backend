@@ -12,7 +12,7 @@ client
     .setKey(process.env.APPWRITE_API_KEY);
 
 const database = new Databases(client);
-const MEMORYLANES_DATABASE_ID = process.env.MEMORYLANES_DATABASE_ID;
+const MEMORYLANES_DATABASE_ID = process.env.MEMORYLANES_DATABASE_ID || process.env.APPWRITE_DATABASE_ID;
 const MEMORYLANES_ENCRYPTION_KEY = process.env.MEMORYLANES_ENCRYPTION_KEY;
 const APPWRITE_DATABASE_ID = process.env.APPWRITE_DATABASE_ID;
 const PROFILES_COLLECTION_ID = process.env.PROFILES_COLLECTION_ID;
@@ -87,6 +87,19 @@ const getAuthorName = async (userId) => {
     }
 };
 
+const NON_MEMORY_COLLECTION_IDS = new Set([
+    '682b517c00313d768786',
+    '682b53260033d510fa91',
+    '687249da001d9941d1c7',
+    '68a1c7e0000154c39c82',
+    'aurapage',
+    'badhabits',
+    'lane_keys',
+    'lane_members',
+    'lanes',
+    'wrapped_2026',
+]);
+
 const listAllCollections = async () => {
     const collections = [];
     let offset = 0;
@@ -97,9 +110,11 @@ const listAllCollections = async () => {
             Query.limit(limit),
             Query.offset(offset),
         ]);
-        const chunk = response.collections || [];
+        const chunk = (response.collections || []).filter(
+            (col) => !NON_MEMORY_COLLECTION_IDS.has(col.$id)
+        );
         collections.push(...chunk);
-        if (chunk.length < limit) break;
+        if ((response.collections || []).length < limit) break;
         offset += limit;
     }
 

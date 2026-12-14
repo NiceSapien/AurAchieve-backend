@@ -108,7 +108,7 @@ const requireEnv = () => {
   const projectId = getEnv("APPWRITE_FUNCTION_PROJECT_ID") || getEnv("APPWRITE_PROJECT_ID");
   const apiKey = getEnv("APPWRITE_FUNCTION_API_KEY") || getEnv("APPWRITE_API_KEY");
   const dataDbId = getEnv("DATA_DATABASE_ID") || getEnv("APPWRITE_DATABASE_ID");
-  const memoryDbId = getEnv("MEMORYLANES_DATABASE_ID");
+  const memoryDbId = getEnv("MEMORYLANES_DATABASE_ID") || dataDbId;
   const encryptionKey = getEnv("MEMORYLANES_ENCRYPTION_KEY");
   const vertexProjectId = getEnv("VERTEX_AI_PROJECT_ID");
 
@@ -117,7 +117,6 @@ const requireEnv = () => {
   if (!projectId) missing.push("APPWRITE_FUNCTION_PROJECT_ID / APPWRITE_PROJECT_ID");
   if (!apiKey) missing.push("APPWRITE_FUNCTION_API_KEY / APPWRITE_API_KEY");
   if (!dataDbId) missing.push("DATA_DATABASE_ID / APPWRITE_DATABASE_ID");
-  if (!memoryDbId) missing.push("MEMORYLANES_DATABASE_ID");
   if (!encryptionKey) missing.push("MEMORYLANES_ENCRYPTION_KEY");
   if (!vertexProjectId) missing.push("VERTEX_AI_PROJECT_ID");
 

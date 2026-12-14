@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 
-const APPWRITE_ENDPOINT = (process.env.APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1").replace(/\/$/, "");
-const APPWRITE_PROJECT_ID = process.env.APPWRITE_PROJECT_ID || "6800a2680008a268a6a3";
+const APPWRITE_ENDPOINT = (process.env.APPWRITE_ENDPOINT || "https://sgp.cloud.appwrite.io/v1").replace(/\/$/, "");
+const APPWRITE_PROJECT_ID = process.env.APPWRITE_PROJECT_ID || "6b1f90e2001ab6647686";
 const DATA_DATABASE_ID = process.env.DATA_DATABASE_ID || "682b4f5d001a3ccf8ada";
 const WRAPPED_COLLECTION_ID = process.env.WRAPPED_COLLECTION_ID || "wrapped_2026";
 const AURAPAGE_COLLECTION_ID = process.env.AURAPAGE_COLLECTION_ID || "aurapage";

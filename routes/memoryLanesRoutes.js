@@ -10,11 +10,11 @@ client
     .setProject(process.env.APPWRITE_PROJECT_ID)
     .setKey(process.env.APPWRITE_API_KEY);
 const database = new Databases(client);
-const MEMORYLANES_DATABASE_ID = process.env.MEMORYLANES_DATABASE_ID;
+const MEMORYLANES_DATABASE_ID = process.env.MEMORYLANES_DATABASE_ID || process.env.APPWRITE_DATABASE_ID;
 const APPWRITE_DATABASE_ID = process.env.APPWRITE_DATABASE_ID;
 const PROFILES_COLLECTION_ID = process.env.PROFILES_COLLECTION_ID;
 const MEMORYLANES_ENCRYPTION_KEY = process.env.MEMORYLANES_ENCRYPTION_KEY;
-const MEMORYLANES_STORAGE_BUCKET_ID = process.env.MEMORYLANES_STORAGE_BUCKET_ID;
+const MEMORYLANES_STORAGE_BUCKET_ID = process.env.MEMORYLANES_STORAGE_BUCKET_ID || process.env.APPWRITE_BUCKET_ID;
 const { Storage } = require('node-appwrite');
 const storage = new Storage(client);
 const ensureMemoryLanesConfigured = (res) => {
