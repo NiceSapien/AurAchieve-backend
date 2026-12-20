@@ -6,13 +6,19 @@ const DATA_DATABASE_ID = process.env.DATA_DATABASE_ID || "682b4f5d001a3ccf8ada";
 const WRAPPED_COLLECTION_ID = process.env.WRAPPED_COLLECTION_ID || "wrapped_2026";
 const MEMORYLANES_STORAGE_BUCKET_ID = process.env.MEMORYLANES_STORAGE_BUCKET_ID || "69538a24001337545e6b";
 
-const B2_ENDPOINT = (process.env.B2_ENDPOINT || "https://s3.us-east-005.backblazeb2.com").replace(/\/$/, "");
-const B2_REGION = process.env.B2_REGION || "us-east-005";
-const B2_BUCKET = process.env.B2_BUCKET || "aurachieve";
+function normalizeUrl(raw, fallback = "") {
+  const trimmed = String(raw || fallback || "").trim().replace(/\/+$/, "");
+  if (!trimmed) return "";
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+const B2_ENDPOINT = normalizeUrl(process.env.B2_ENDPOINT, "https://s3.us-east-005.backblazeb2.com");
+const B2_REGION = (process.env.B2_REGION || "us-east-005").trim();
+const B2_BUCKET = (process.env.B2_BUCKET || "aurachieve").trim();
 const B2_KEY_ID = (process.env.B2_KEY_ID || "").trim();
 const B2_APPLICATION_KEY = (process.env.B2_APPLICATION_KEY || "").trim();
-const MEDIA_BASE_URL = (process.env.MEDIA_BASE_URL || "").replace(/\/$/, "");
-const MEDIA_SIGNING_SECRET = process.env.MEDIA_SIGNING_SECRET || "";
+const MEDIA_BASE_URL = normalizeUrl(process.env.MEDIA_BASE_URL);
+const MEDIA_SIGNING_SECRET = (process.env.MEDIA_SIGNING_SECRET || "").trim();
 
 function verifyToken(userId, token, secret) {
   if (!userId || !token || !secret) return false;

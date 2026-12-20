@@ -9,11 +9,17 @@ const {
 } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 
-const B2_ENDPOINT = (process.env.B2_ENDPOINT || 'https://s3.us-east-005.backblazeb2.com').replace(/\/$/, '');
-const B2_REGION = process.env.B2_REGION || 'us-east-005';
-const B2_BUCKET = process.env.B2_BUCKET || 'aurachieve';
-const MEDIA_BASE_URL = (process.env.MEDIA_BASE_URL || '').replace(/\/$/, '');
-const MEDIA_SIGNING_SECRET = process.env.MEDIA_SIGNING_SECRET || '';
+function normalizeUrl(raw, fallback = '') {
+    const trimmed = String(raw || fallback || '').trim().replace(/\/+$/, '');
+    if (!trimmed) return '';
+    return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+const B2_ENDPOINT = normalizeUrl(process.env.B2_ENDPOINT, 'https://s3.us-east-005.backblazeb2.com');
+const B2_REGION = (process.env.B2_REGION || 'us-east-005').trim();
+const B2_BUCKET = (process.env.B2_BUCKET || 'aurachieve').trim();
+const MEDIA_BASE_URL = normalizeUrl(process.env.MEDIA_BASE_URL);
+const MEDIA_SIGNING_SECRET = (process.env.MEDIA_SIGNING_SECRET || '').trim();
 
 let cachedClient = null;
 
