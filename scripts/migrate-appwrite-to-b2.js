@@ -38,10 +38,11 @@ const {
 } = require('../services/storageService');
 
 const DRY_RUN = process.argv.includes('--dry-run');
+const NO_KEY = process.argv.includes('--no-key');
 
 const APPWRITE_ENDPOINT = (process.env.APPWRITE_ENDPOINT || 'https://sgp.cloud.appwrite.io/v1').replace(/\/$/, '');
 const APPWRITE_PROJECT_ID = process.env.APPWRITE_PROJECT_ID || '6b1f90e2001ab6647686';
-const APPWRITE_API_KEY = process.env.APPWRITE_API_KEY;
+const APPWRITE_API_KEY = NO_KEY ? '' : (process.env.APPWRITE_API_KEY || '');
 const BUCKET_ID = process.env.MEMORYLANES_STORAGE_BUCKET_ID || process.env.APPWRITE_BUCKET_ID || '69538a24001337545e6b';
 const MEMORYLANES_DATABASE_ID = process.env.MEMORYLANES_DATABASE_ID || process.env.APPWRITE_DATABASE_ID;
 const MEMORYLANES_ENCRYPTION_KEY = process.env.MEMORYLANES_ENCRYPTION_KEY;
@@ -59,19 +60,16 @@ const NON_MEMORY_COLLECTION_IDS = new Set([
     'wrapped_2026',
 ]);
 
-if (!APPWRITE_API_KEY) {
-    console.error('Missing APPWRITE_API_KEY.');
-    process.exit(1);
-}
 if (!DRY_RUN && !isB2Configured()) {
     console.error('Missing B2_KEY_ID / B2_APPLICATION_KEY (or pass --dry-run to preview).');
     process.exit(1);
 }
 
-const authHeaders = {
+let useApiKey = Boolean(APPWRITE_API_KEY);
+const getAuthHeaders = () => ({
     'X-Appwrite-Project': APPWRITE_PROJECT_ID,
-    'X-Appwrite-Key': APPWRITE_API_KEY,
-};
+    ...(useApiKey ? { 'X-Appwrite-Key': APPWRITE_API_KEY } : {}),
+});
 
 function decryptServerFileId(packed) {
     if (!packed || !MEMORYLANES_ENCRYPTION_KEY) return packed;
@@ -91,7 +89,7 @@ function decryptServerFileId(packed) {
 
 async function buildFileOwnerMap() {
     const map = new Map();
-    if (!MEMORYLANES_DATABASE_ID) return map;
+    if (!MEMORYLANES_DATABASE_ID || !useApiKey) return map;
 
     const appwriteClient = new Client()
         .setEndpoint(APPWRITE_ENDPOINT)
@@ -153,9 +151,9 @@ function ownerFromPermissions(permissions) {
     return null;
 }
 
-function isMemoryFileName(fileId, ownerMap) {
-    if (ownerMap.has(fileId)) return true;
-    return /^(image|video|audio)_/i.test(fileId);
+function isMemoryFile(file, ownerMap) {
+    if (ownerMap.has(file.$id)) return true;
+    return /^(image|video|audio)_/i.test(file.$id) || /^(image|video|audio)_/i.test(file.name || '');
 }
 
 async function listAllAppwriteFiles() {
@@ -168,7 +166,12 @@ async function listAllAppwriteFiles() {
         url.searchParams.append('queries[]', JSON.stringify({ method: 'limit', values: [limit] }));
         url.searchParams.append('queries[]', JSON.stringify({ method: 'offset', values: [offset] }));
 
-        const res = await fetch(url, { headers: authHeaders });
+        let res = await fetch(url, { headers: getAuthHeaders() });
+        if (res.status === 401 && useApiKey) {
+            console.warn('Warning: X-Appwrite-Key was rejected (401); retrying without API key.');
+            useApiKey = false;
+            res = await fetch(url, { headers: getAuthHeaders() });
+        }
         if (!res.ok) {
             const body = await res.text();
             throw new Error(`Failed to list Appwrite files (${res.status}): ${body}`);
@@ -184,7 +187,11 @@ async function listAllAppwriteFiles() {
 
 async function downloadAppwriteFile(fileId) {
     const url = `${APPWRITE_ENDPOINT}/storage/buckets/${BUCKET_ID}/files/${encodeURIComponent(fileId)}/download`;
-    const res = await fetch(url, { headers: authHeaders });
+    let res = await fetch(url, { headers: getAuthHeaders() });
+    if (res.status === 401 && useApiKey) {
+        useApiKey = false;
+        res = await fetch(url, { headers: getAuthHeaders() });
+    }
     if (!res.ok) {
         throw new Error(`HTTP ${res.status} downloading ${fileId}`);
     }
@@ -209,11 +216,13 @@ async function main() {
     let migrated = 0;
     let skipped = 0;
     let failed = 0;
+    let totalBytes = 0;
 
     for (const file of files) {
         const fileId = file.$id;
         const sizeBytes = file.sizeOriginal ?? 0;
-        const isMemory = isMemoryFileName(fileId, ownerMap);
+        totalBytes += sizeBytes;
+        const isMemory = isMemoryFile(file, ownerMap);
         const ownerId = ownerMap.get(fileId) || ownerFromPermissions(file.$permissions);
 
         const targetKey = isMemory
@@ -254,10 +263,10 @@ async function main() {
     }
 
     console.log('\n=== Summary ===');
-    console.log(`Total:    ${files.length}`);
-    console.log(`Migrated: ${migrated}${DRY_RUN ? ' (simulated)' : ''}`);
-    console.log(`Skipped:  ${skipped}`);
-    console.log(`Failed:   ${failed}`);
+    console.log(`Total:      ${files.length} (${(totalBytes / (1024 * 1024)).toFixed(2)} MB)`);
+    console.log(`Migrated:   ${migrated}${DRY_RUN ? ' (simulated)' : ''}`);
+    console.log(`Skipped:    ${skipped}`);
+    console.log(`Failed:     ${failed}`);
 
     if (failed > 0) process.exit(1);
 }
