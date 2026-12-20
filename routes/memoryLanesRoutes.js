@@ -17,6 +17,11 @@ const MEMORYLANES_ENCRYPTION_KEY = process.env.MEMORYLANES_ENCRYPTION_KEY;
 const MEMORYLANES_STORAGE_BUCKET_ID = process.env.MEMORYLANES_STORAGE_BUCKET_ID || process.env.APPWRITE_BUCKET_ID;
 const { Storage } = require('node-appwrite');
 const storage = new Storage(client);
+const {
+    isB2Configured,
+    resolveMemoryObjectKey,
+    deleteObject,
+} = require('../services/storageService');
 const ensureMemoryLanesConfigured = (res) => {
     if (!MEMORYLANES_DATABASE_ID) {
         res.status(500).json({ error: 'MEMORYLANES_DATABASE_ID is not configured' });
@@ -84,9 +89,14 @@ const setUserE2ePreference = async (userId, e2e) => {
         throw error;
     }
 };
-const findMissingFiles = async (bucketId, fileIds) => {
+const findMissingFiles = async (bucketId, fileIds, userId) => {
+    const useB2 = isB2Configured();
     const checks = await Promise.all(
         fileIds.map(async (fileId) => {
+            if (useB2) {
+                const key = await resolveMemoryObjectKey(userId, fileId);
+                return key ? null : fileId;
+            }
             try {
                 await storage.getFile(bucketId, fileId);
                 return null;
@@ -175,10 +185,10 @@ router.post('/', authMiddleware, async (req, res) => {
         const e2e = await getUserE2ePreference(userId);
         if (!e2e && !ensureEncryptionConfigured(res)) return;
         if (Array.isArray(files) && files.length > 0) {
-            if (!MEMORYLANES_STORAGE_BUCKET_ID) {
+            if (!isB2Configured() && !MEMORYLANES_STORAGE_BUCKET_ID) {
                 return res.status(500).json({ error: 'MEMORYLANES_STORAGE_BUCKET_ID is not configured' });
             }
-            const missingFileIds = await findMissingFiles(MEMORYLANES_STORAGE_BUCKET_ID, files);
+            const missingFileIds = await findMissingFiles(MEMORYLANES_STORAGE_BUCKET_ID, files, userId);
             if (missingFileIds.length > 0) {
                 return res.status(400).json({
                     error: 'Some files do not exist in storage',
@@ -327,13 +337,27 @@ router.delete('/:memoryId', authMiddleware, async (req, res) => {
         const bucketId = MEMORYLANES_STORAGE_BUCKET_ID;
         const deletedFiles = [];
         const failedFiles = [];
-        if (bucketId && filesToDelete.length > 0) {
-            for (const fileId of filesToDelete) {
-                try {
-                    await storage.deleteFile(bucketId, fileId);
-                    deletedFiles.push(fileId);
-                } catch (err) {
-                    failedFiles.push(fileId);
+        if (filesToDelete.length > 0) {
+            if (isB2Configured()) {
+                for (const fileId of filesToDelete) {
+                    try {
+                        const key = await resolveMemoryObjectKey(userId, fileId);
+                        if (key) {
+                            await deleteObject(key);
+                            deletedFiles.push(fileId);
+                        }
+                    } catch (err) {
+                        failedFiles.push(fileId);
+                    }
+                }
+            } else if (bucketId) {
+                for (const fileId of filesToDelete) {
+                    try {
+                        await storage.deleteFile(bucketId, fileId);
+                        deletedFiles.push(fileId);
+                    } catch (err) {
+                        failedFiles.push(fileId);
+                    }
                 }
             }
         }

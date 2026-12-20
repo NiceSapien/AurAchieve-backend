@@ -16,6 +16,8 @@ const badHabitRoutes = require('./routes/badHabitRoutes');
 const auraPageRoutes = require('./routes/auraPageRoutes');
 const memoryLanesRoutes = require('./routes/memoryLanesRoutes');
 const publicMemoryRoutes = require('./routes/publicMemoryRoutes');
+const storageRoutes = require('./routes/storageRoutes');
+const { isB2Configured, MEDIA_BASE_URL } = require('./services/storageService');
 
 dotenv.config();
 
@@ -62,7 +64,9 @@ app.get('/', (req, res) => {
          appwriteEndpoint: process.env.APPWRITE_ENDPOINT, 
          appwriteProjectId: process.env.APPWRITE_PROJECT_ID,
          memoryLanesBucketId: process.env.MEMORYLANES_STORAGE_BUCKET_ID,
-         profileBucketId: process.env.APPWRITE_BUCKET_ID
+         profileBucketId: process.env.APPWRITE_BUCKET_ID,
+         storageProvider: isB2Configured() ? 'b2' : 'appwrite',
+         mediaBaseUrl: MEDIA_BASE_URL || null
     });
 });
 // API Routes
@@ -75,6 +79,7 @@ app.use('/api/bad-habit', badHabitRoutes);
 app.use('/api/aura-page', auraPageRoutes);
 app.use('/api/memory-lanes', memoryLanesRoutes);
 app.use('/api/public', publicMemoryRoutes);
+app.use('/api/storage', storageRoutes);
 // app.use('/api/notifications', notificationRoutes);
 
 // Global error handler

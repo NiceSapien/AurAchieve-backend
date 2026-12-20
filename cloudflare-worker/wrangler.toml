@@ -1,0 +1,17 @@
+name = "aurachieve-media"
+main = "media-worker.js"
+compatibility_date = "2025-12-01"
+
+routes = [
+  { pattern = "media.aurachieve.com", custom_domain = true }
+]
+
+[vars]
+B2_ENDPOINT = "https://s3.us-east-005.backblazeb2.com"
+B2_REGION = "us-east-005"
+B2_BUCKET = "aurachieve"
+
+# Set these via `wrangler secret put` (do NOT commit secrets here):
+#   wrangler secret put B2_KEY_ID
+#   wrangler secret put B2_APPLICATION_KEY
+#   wrangler secret put MEDIA_SIGNING_SECRET
