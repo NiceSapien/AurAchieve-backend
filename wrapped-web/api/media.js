@@ -137,7 +137,7 @@ export default async function handler(req, res) {
 
   if (B2_KEY_ID && B2_APPLICATION_KEY) {
     // Try user-scoped key first, then legacy key from Appwrite migration.
-    for (const candidateKey of [`memories/${userId}/${fileId}`, `memories/${fileId}`]) {
+    for (const candidateKey of [`memories/${userId}/${fileId}`, `memories/${fileId}`, fileId]) {
       const signedUrl = signB2PresignedGetUrl(candidateKey, 300);
       const attempt = await fetch(signedUrl, { headers: rangeHeader });
       if (attempt.ok || attempt.status === 206) {
